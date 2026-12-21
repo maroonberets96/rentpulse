@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RentPulse</title>
+<style>
+:root {
+  --page: #f5f5f7; --surface: #ffffff; --surface-2: #fafafa; --line: #e3e3e8; --hair: #ededf0;
+  --ink: #1d1d1f; --ink-2: #515154; --muted: #86868b;
+  --brand: #c9621f; --brand-ink: #b4561a; --brand-soft: #fbefe6;
+  --accent: #0071e3; --accent-soft: #e8f1fc;
+  --series: #2a78d6; --grid: #e1e0d9; --axis: #c3c2b7; --neutral: #898781; --neutral-2: #d4d3cc;
+  --good: #0ca30c; --warn: #fab219; --crit: #d03b3b; --good-ink: #006300; --crit-ink: #b3261e;
+  --good-soft: #e8f5ec; --warn-soft: #fff4d6; --crit-soft: #fdecea;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05);
+  --c-hostel: #2a78d6; --c-perm: #eb6834;
+  --q1: #cde2fb; --q2: #9ec5f4; --q3: #6da7ec; --q4: #3987e5; --q5: #256abf; --q6: #184f95; --q7: #0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0b0b0c; --surface: #1c1c1e; --surface-2: #232326; --line: #3a3a3d; --hair: #2c2c2e;
+    --ink: #f5f5f7; --ink-2: #c7c7cc; --muted: #8e8e93;
+    --brand: #e07a35; --brand-ink: #f08c48; --brand-soft: #3a2414;
+    --accent: #2997ff; --accent-soft: #10233a;
+    --series: #3987e5; --grid: #2c2c2a; --axis: #383835; --neutral: #898781; --neutral-2: #4a4a46;
+    --good-ink: #0ca30c; --crit-ink: #ff6961;
+    --good-soft: #12301a; --warn-soft: #3a2f10; --crit-soft: #3a1717;
+    --shadow: none;
+    --c-hostel: #3987e5; --c-perm: #d95926;
+    --q1: #104281; --q2: #184f95; --q3: #1c5cab; --q4: #256abf; --q5: #3987e5; --q6: #6da7ec; --q7: #b7d3f6;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0b0b0c; --surface: #1c1c1e; --surface-2: #232326; --line: #3a3a3d; --hair: #2c2c2e;
+  --ink: #f5f5f7; --ink-2: #c7c7cc; --muted: #8e8e93;
+  --brand: #e07a35; --brand-ink: #f08c48; --brand-soft: #3a2414;
+  --accent: #2997ff; --accent-soft: #10233a;
+  --series: #3987e5; --grid: #2c2c2a; --axis: #383835; --neutral: #898781; --neutral-2: #4a4a46;
+  --good-ink: #0ca30c; --crit-ink: #ff6961;
+  --good-soft: #12301a; --warn-soft: #3a2f10; --crit-soft: #3a1717;
+  --shadow: none;
+  --c-hostel: #3987e5; --c-perm: #d95926;
+  --q1: #104281; --q2: #184f95; --q3: #1c5cab; --q4: #256abf; --q5: #3987e5; --q6: #6da7ec; --q7: #b7d3f6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+.logo-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display: none; } :root:not([data-theme="light"]) .logo-dark { display: inline; } }
+:root[data-theme="dark"] .logo-light { display: none; }
+:root[data-theme="dark"] .logo-dark { display: inline; }
+
+/* ---------- top bar */
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 20px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair); }
+.bar img { height: 22px; }
+.bar .name { font-weight: 650; letter-spacing: -.01em; font-size: 15px; margin-right: 6px; }
+.seg { display: inline-flex; background: var(--hair); border-radius: 9px; padding: 2px; }
+.seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.spacer { flex: 1; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+select.pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+.loaded-only { display: none; }
+body.loaded .loaded-only { display: inline-flex; }
+body.loaded .empty-only { display: none; }
+
+/* ---------- start screen */
+.start { max-width: 760px; margin: 48px auto; padding: 0 16px; }
+.drop { border: 2px dashed var(--line); border-radius: 18px; background: var(--surface); padding: 40px 28px; text-align: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--brand); background: var(--brand-soft); }
+.drop h1 { font-size: 24px; letter-spacing: -.025em; margin: 0 0 8px; }
+.drop p { color: var(--ink-2); margin: 0 0 18px; }
+.how { margin-top: 22px; background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 16px 20px; box-shadow: var(--shadow); }
+.how h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+.how ol { margin: 0; padding-left: 20px; color: var(--ink-2); }
+.how li { margin: 4px 0; }
+.err { margin-top: 14px; color: var(--crit-ink); font-weight: 500; }
+
+/* ---------- report */
+main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 60px; }
+.view { display: none; }
+.view.on { display: block; }
+.sec { background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 22px 24px 24px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.kicker { font-size: 11.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-ink); }
+.sec h2 { font-size: 21px; letter-spacing: -.02em; margin: 4px 0 16px; line-height: 1.25; }
+.sec .src { margin-top: 14px; font-size: 12px; color: var(--muted); }
+.cover h1 { font-size: 30px; letter-spacing: -.03em; margin: 4px 0 4px; }
+.cover .sub { color: var(--ink-2); margin: 0 0 18px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { border: 1px solid var(--hair); border-radius: 12px; padding: 14px 16px; background: var(--surface-2); }
+.tile .l { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tile .v { font-size: 28px; font-weight: 650; letter-spacing: -.02em; margin: 4px 0 2px; }
+.tile .s { font-size: 13px; color: var(--ink-2); }
+.up { color: var(--crit-ink); } .down { color: var(--good-ink); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.note { font-size: 13px; color: var(--ink-2); }
+.callouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.callout { border-left: 3px solid var(--brand); padding: 4px 0 4px 12px; }
+.callout b { display: block; font-size: 20px; letter-spacing: -.01em; }
+.callout span { font-size: 13px; color: var(--ink-2); }
+
+/* bars (HTML) */
+.hb { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px 72px; align-items: center; gap: 10px; padding: 5px 0; }
+.hb .lab { font-size: 13px; }
+.hb .lab small { display: block; color: var(--muted); font-size: 12px; }
+.hb .track { position: relative; height: 18px; }
+.hb .fill { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.hb .val { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
+.hb .val small { color: var(--muted); }
+.rag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.rag i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.ref100 { position: absolute; top: -3px; bottom: -3px; border-left: 1px solid var(--axis); }
+.ref100 span { position: absolute; top: -16px; left: 3px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.stack { display: flex; gap: 2px; height: 30px; margin: 6px 0 14px; }
+.stack div { border-radius: 4px; min-width: 3px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; overflow: hidden; white-space: nowrap; }
+.legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.legend .k { display: flex; gap: 8px; align-items: flex-start; }
+.legend .k i { width: 10px; height: 10px; border-radius: 3px; margin-top: 4px; flex: none; }
+.legend .k b { font-size: 18px; display: block; }
+.legend .k span { font-size: 12.5px; color: var(--ink-2); }
+.rag3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rag3 .tile { border-top: 3px solid var(--c); }
+
+/* tables */
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.t th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.t td { padding: 7px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.t tr.total td { font-weight: 650; border-top: 1px solid var(--line); }
+table.t td small { color: var(--muted); display: block; font-size: 11.5px; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.action { border: 1px solid var(--hair); border-radius: 12px; padding: 14px 16px; background: var(--surface-2); }
+.action .no { font-size: 12px; font-weight: 700; color: var(--brand-ink); }
+.action h3 { margin: 2px 0 6px; font-size: 15.5px; }
+.action p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+.defs { columns: 2; column-gap: 28px; font-size: 13px; color: var(--ink-2); }
+.defs p { margin: 0 0 8px; break-inside: avoid; }
+
+/* trend svg */
+svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+svg .gl { stroke: var(--grid); stroke-width: 1; }
+svg .ax { stroke: var(--axis); stroke-width: 1; }
+svg .ln { stroke: var(--series); stroke-width: 2; fill: none; }
+svg .pt { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+svg .lbl { fill: var(--ink); font-weight: 600; font-size: 12px; }
+
+/* tenants view */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.filters input[type=search] { flex: 1; min-width: 220px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; outline: none; }
+.filters input[type=search]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.tcard { background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.tscroll { max-height: calc(100vh - 230px); overflow: auto; }
+.tcard table.t th { position: sticky; top: 0; background: var(--surface); cursor: pointer; user-select: none; }
+.tcard table.t th.nosort { cursor: default; }
+.tcard table.t th .ar { color: var(--brand-ink); }
+.tcard table.t tr:hover td { background: var(--surface-2); }
+.tfoot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--ink-2); }
+.mv { font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* dashboard */
+.dslicers { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.dslicers .lbl { font-size: 11.5px; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: .06em; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.dgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.card { grid-column: span 6; background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+.kpis .card { grid-column: auto; }
+.card.s4 { grid-column: span 4; } .card.s8 { grid-column: span 8; } .card.s12 { grid-column: span 12; }
+.card h3, .dr-card h3 { margin: 0 0 2px; font-size: 14.5px; font-weight: 650; letter-spacing: -.01em; }
+.card .sub, .dr-card .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.kpi .l { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kpi .v { font-size: 26px; font-weight: 650; letter-spacing: -.02em; margin: 4px 0 4px; font-variant-numeric: tabular-nums; }
+.kpi .v small, .tile .v small { font-size: 14px; color: var(--muted); font-weight: 500; }
+.kpi .d { font-size: 12.5px; color: var(--ink-2); }
+.kpi .spark { display: block; margin-top: 10px; width: 100%; }
+.lg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+.lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+svg .hit { fill: transparent; }
+svg .hv { cursor: pointer; }
+svg .hv:hover .hit { fill: var(--ink); fill-opacity: .05; }
+svg .xh { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
+svg .hv:hover .xh { opacity: .8; }
+svg .selband { fill: var(--brand-soft); }
+.wf { display: grid; grid-template-columns: 150px minmax(0, 1fr) 62px; align-items: center; gap: 10px; padding: 6px 0; }
+.wf .lab { font-size: 13px; }
+.wf .lab small { display: block; color: var(--muted); font-size: 11.5px; }
+.wf.tot .lab { font-weight: 650; }
+.wf .track { position: relative; height: 22px; }
+.wf .fill { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; }
+.wf .val { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.hm { display: grid; gap: 2px; align-items: center; font-size: 12.5px; }
+.hm i { display: block; height: 20px; border-radius: 3px; cursor: pointer; }
+.hm i.qn { background: transparent; cursor: default; }
+.hm i.q0 { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair); }
+.q1 { background: var(--q1); } .q2 { background: var(--q2); } .q3 { background: var(--q3); } .q4 { background: var(--q4); } .q5 { background: var(--q5); } .q6 { background: var(--q6); } .q7 { background: var(--q7); }
+.hm i.cur { box-shadow: 0 0 0 1.5px var(--ink); }
+.hm i:hover { box-shadow: 0 0 0 2px var(--brand); }
+.hm .hd { font-size: 10.5px; color: var(--muted); text-align: center; white-space: nowrap; overflow: visible; }
+.hm .nm { text-align: left; border: 0; background: none; padding: 0 10px 0 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-size: 12.5px; }
+.hm .nm:hover { color: var(--brand-ink); text-decoration: underline; }
+.hm .nm.on { color: var(--brand-ink); font-weight: 650; }
+.hm .vv { text-align: right; font-variant-numeric: tabular-nums; }
+.hm-foot { display: flex; align-items: center; gap: 4px; margin-top: 12px; flex-wrap: wrap; }
+.hm-foot i { width: 18px; height: 12px; border-radius: 2px; display: inline-block; }
+.hm-foot .note { margin: 0 6px; font-size: 12px; }
+table.mini td { padding: 6px 4px; vertical-align: middle; }
+table.mini td.sp, table.t td.sp { width: 90px; padding-top: 4px; padding-bottom: 0; }
+tr[data-tenant] { cursor: pointer; }
+tr[data-tenant]:hover td { background: var(--surface-2); }
+tr[data-tenant]:hover td:first-child + td, table.mini tr[data-tenant]:hover td:first-child { color: var(--brand-ink); }
+/* tenant history panel */
+.drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.32); z-index: 40; display: none; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100vw); background: var(--page); z-index: 41; overflow-y: auto; box-shadow: -12px 0 40px rgba(0,0,0,.22); transform: translateX(105%); transition: transform .22s ease; outline: none; }
+body.drawer-on .drawer { transform: none; }
+body.drawer-on .drawer-bg { display: block; }
+.dr-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; background: color-mix(in srgb, var(--page) 94%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+.dr-head h2 { margin: 2px 0 2px; font-size: 22px; letter-spacing: -.02em; }
+.dr-body { padding: 16px 22px 30px; }
+.dr-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dr-tiles .tile .v { font-size: 22px; }
+.dr-tiles .tile .l { font-size: 10.5px; }
+.dr-card { background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 14px 16px; margin-top: 14px; box-shadow: var(--shadow); }
+.dr-card tr.curm td { background: var(--brand-soft); }
+.dr-foot { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+
+/* tooltip, toast, dialog */
+#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 12px; padding: 6px 9px; border-radius: 8px; max-width: 280px; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.2); white-space: pre-line; line-height: 1.5; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; font-size: 13px; max-width: 520px; display: none; z-index: 30; }
+dialog { border: 0; border-radius: 16px; padding: 0; width: min(720px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+.dlg { padding: 20px 22px; max-height: 70vh; overflow-y: auto; }
+.dlg h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.02em; }
+.dlg p, .dlg li { color: var(--ink-2); }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px 18px; border-top: 1px solid var(--hair); }
+.dlg table.t select { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 3px 6px; }
+.thr { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px; }
+.thr label { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.thr input { width: 120px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 8px; }
+
+@media (max-width: 900px) {
+  .tiles, .callouts, .rag3 { grid-template-columns: 1fr 1fr; }
+  .cols, .actions { grid-template-columns: 1fr; }
+  .legend { grid-template-columns: 1fr 1fr; }
+  .hb { grid-template-columns: 110px minmax(0, 1fr) 120px; }
+  .hb .rag { display: none; }
+  .defs { columns: 1; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .card, .card.s4, .card.s8 { grid-column: span 12; }
+  .kpis .card { grid-column: auto; }
+  .dr-tiles { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- print: the report only, one section per A4 landscape page */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  /* always print light, even when the screen is in dark mode (beats the dark-theme selectors) */
+  html:root, html:root:not([data-theme="light"]), html:root[data-theme] {
+    --page: #fff; --surface: #fff; --surface-2: #fafafa; --ink: #1d1d1f; --ink-2: #444; --muted: #777; --hair: #e5e5e5; --line: #d8d8d8;
+    --series: #2a78d6; --grid: #e1e0d9; --axis: #c3c2b7; --neutral-2: #d4d3cc; --brand: #c9621f; --brand-ink: #b4561a; --good-ink: #006300; --crit-ink: #b3261e;
+    --good-soft: #e8f5ec; --warn-soft: #fff4d6; --crit-soft: #fdecea; }
+  .logo-light { display: inline !important; } .logo-dark { display: none !important; }
+  body { background: #fff; }
+  .bar, #view-tenants, #view-dash, #tip, #toast, dialog, .start, .drawer, .drawer-bg { display: none !important; }
+  main { max-width: none; padding: 0; }
+  #view-report { display: block !important; }
+  .sec { box-shadow: none; border: 0; padding: 0; margin: 0; break-after: page; }
+  .sec:last-child { break-after: auto; }
+  .print-head { display: flex !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.print-head { display: none; justify-content: space-between; align-items: center; font-size: 10px; color: #777; margin-bottom: 8px; border-bottom: 1px solid #e2d6cc; padding-bottom: 6px; }
+.print-head img { height: 18px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <img src="LOGO_DATA_URI" alt="RentPulse" class="logo-light"><img src="LOGO_WHITE_DATA_URI" alt="RentPulse" class="logo-dark">
+  <span class="name">Arrears Report</span>
+  <span class="seg loaded-only" role="group" aria-label="View"><button type="button" data-view="dash" aria-pressed="false">Dashboard</button><button type="button" data-view="report" aria-pressed="true">Report</button><button type="button" data-view="tenants" aria-pressed="false">Tenants</button></span>
+  <select id="monthSel" class="pill loaded-only" aria-label="Month"></select>
+  <span class="spacer"></span>
+  <button class="btn loaded-only" id="folderBtn2" type="button" title="Load every month from the arrears folder">Open folder</button>
+  <button class="btn loaded-only" id="addBtn" type="button" title="Add more months to see the trend">Add months</button>
+  <button class="btn loaded-only" id="setBtn" type="button">Settings</button>
+  <button class="btn" id="helpBtn" type="button">Help</button>
+  <button class="btn" id="themeBtn" type="button">Auto</button>
+  <button class="btn primary loaded-only" id="printBtn" type="button">Print or save as PDF</button>
+  <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
+  <input type="file" id="dir" webkitdirectory multiple hidden>
+</header>
+
+<section class="start empty-only" id="start">
+  <div class="drop" id="drop">
+    <h1>Monthly Income &amp; Arrears Report</h1>
+    <p>Drop the Period Movement CSV from Pyramid here, and the whole report is ready in a few seconds.<br>Or open the arrears folder to load every month and see the history dashboard.</p>
+    <button class="btn primary" type="button" id="folderBtn">Open the arrears folder…</button>
+    <button class="btn" type="button" id="chooseBtn">Choose CSV file…</button>
+    <div style="margin-top:10px"><button class="btn small" type="button" id="againBtn" hidden></button></div>
+    <p class="note" style="margin:14px 0 0">Select your monthly arrears export folder. Every month's Period Movement file in it is read (nothing is changed or copied), and the best file for each month is used.</p>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="how">
+    <h2>Getting the file from Pyramid</h2>
+    <ol>
+      <li>Run report <b>ZE1 Period Movement</b> for the month you want, with <b>Tenant Status = Current Tenants</b> (or All Tenants to also see former tenant arrears).</li>
+      <li>Save it as <b>CSV</b>. The file name looks like <i>Period Movement (1) ZE1 2026-10-06 10_36_06.csv</i>.</li>
+      <li>Drop it on this page. Nothing is uploaded or saved: the file is read on this computer only.</li>
+    </ol>
+  </div>
+</section>
+
+<main>
+  <div class="view" id="view-dash"></div>
+  <div class="view on" id="view-report"></div>
+  <div class="view" id="view-tenants">
+    <div class="filters">
+      <input type="search" id="tq" placeholder="Search name, tenant key or address" aria-label="Search tenants">
+      <select id="fType" class="pill" aria-label="Type"><option value="">Hostel and permanent</option><option value="Hostel">Hostel</option><option value="Permanent">Permanent</option></select>
+      <select id="fRag" class="pill" aria-label="Rating"><option value="">Any rating</option><option value="arrears">In arrears</option><option value="Red">Red</option><option value="Amber">Amber</option><option value="Green">Green</option><option value="watch">Watch list</option><option value="credit">In credit</option></select>
+      <select id="fMove" class="pill" aria-label="Movement"><option value="">Any movement</option><option value="up">Increasing</option><option value="down">Decreasing</option><option value="same">Unchanged</option><option value="new">New to arrears</option></select>
+      <select id="fScheme" class="pill" aria-label="Scheme"><option value="">All schemes</option></select>
+      <label class="chk"><input type="checkbox" id="fNoPay"> Paid nothing this month</label>
+    </div>
+    <div class="tcard">
+      <div class="tscroll"><table class="t" id="tt"></table></div>
+      <div class="tfoot">
+        <span id="tcount"></span><span class="spacer"></span>
+        <button class="btn small" id="copyLW" type="button" title="Copy name, tenant ref and balance to paste into the Letter Writer">Copy for Letter Writer</button>
+        <button class="btn small" id="exportBtn" type="button">Export to Excel (CSV)</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="tip"></div>
+<div id="toast"></div>
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Tenant history" tabindex="-1"></aside>
+
+<dialog id="help"><div class="dlg">
+  <h3>How to use the Arrears Report</h3>
+  <ol>
+    <li>In Pyramid, run <b>ZE1 Period Movement</b> for the month and save it as CSV.</li>
+    <li>Drop the file on this page. The report is built straight away: headline figures, bands and ratings, hostel and permanent, collection by site, movement, top 10, the watch list and suggested actions.</li>
+    <li>Click <b>Print or save as PDF</b> for the report pack (one section per landscape page).</li>
+  </ol>
+  <p><b>Dashboard:</b> click <b>Open folder</b> and pick your folder containing monthly Period Movement CSV files. Every month's Period Movement file is read (nothing in the folder is changed), and the dashboard shows arrears over time, collection, ratings, rising and falling balances, every scheme by month and the tenants who have changed most. Use the slicers at the top to pick the months, hostel or permanent, or one scheme. Click a month on any chart to report on that month. Edge can remember the folder, so next time it is one click.</p>
+  <p><b>A tenant's history:</b> click any tenant (on the dashboard, in the report tables or on the Tenants tab) to see their balance each month, rent charged against paid, and their month-by-month figures.</p>
+  <p><b>Trend from single files:</b> you can also click <b>Add months</b> and add earlier months' CSV files one by one. Pick the month to report on from the list at the top.</p>
+  <p><b>Tenants:</b> the Tenants tab lists everyone with their balance, rating and movement. Filter it (for example Red, or Paid nothing this month), tick tenants, then <b>Copy for Letter Writer</b>. In the Letter Writer, pick an arrears letter, switch to <b>Several</b> and paste: names, addresses and balances fill in.</p>
+  <p><b>Settings:</b> choose which schemes are hostels and which are left out of the figures. By default suspense, archived, and obsolete schemes are left out, and hostel or lodge schemes are grouped separately. You can also change the Red, Amber and watch list amounts.</p>
+  <p><b>Privacy:</b> the files are read on this computer and are never uploaded or saved. Closing the page clears them. Only your settings, and which folder you opened, are remembered.</p>
+</div><div class="dlg-foot"><button class="btn primary" type="button" onclick="this.closest('dialog').close()">Got it</button></div></dialog>
+
+<dialog id="settings"><div class="dlg">
+  <h3>Settings</h3>
+  <p>These apply to every month and are remembered on this computer.</p>
+  <div class="thr">
+    <label>Red from (£)<input type="number" id="sRed" min="0" step="100"></label>
+    <label>Amber from (£)<input type="number" id="sAmber" min="0" step="100"></label>
+    <label>Watch list from (£)<input type="number" id="sWatch" min="0" step="100"></label>
+  </div>
+  <table class="t" id="sSchemes"></table>
+</div><div class="dlg-foot"><button class="btn" type="button" id="sReset">Reset to defaults</button><span class="spacer"></span><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="btn primary" type="button" id="sSave">Save</button></div></dialog>
+
+<script>
+(function () {
+'use strict';
+
+// ======================================================================
+// Settings (default scheme classification and RAG thresholds)
+// ======================================================================
+var DEFAULT_HOSTEL = /hostel|lodge/i;
+var DEFAULT_EXCLUDE = /suspense|archived|obsolete/i;
+var DEFAULTS = { red: 3000, amber: 1000, watch: 1500, schemes: {} };   // schemes: { name: 'Hostel' | 'Permanent' | 'Out' }
+var BANDS = [[0, 500, 'Below £500'], [500, 1000, '£500 – £999'], [1000, 2000, '£1,000 – £1,999'], [2000, 3000, '£2,000 – £2,999'],
+             [3000, 5000, '£3,000 – £4,999'], [5000, 10000, '£5,000 – £9,999'], [10000, Infinity, '£10,000 +']];
+var RAGC = { Red: 'var(--crit)', Amber: 'var(--warn)', Green: 'var(--good)' };
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+var settings = JSON.parse(JSON.stringify(DEFAULTS));
+try { var sv = JSON.parse(store('rp-settings') || 'null'); if (sv) settings = Object.assign(settings, sv); } catch (e) {}
+function schemeKind(s) { return settings.schemes[s] || (DEFAULT_EXCLUDE.test(s) ? 'Out' : DEFAULT_HOSTEL.test(s) ? 'Hostel' : 'Permanent'); }
+function rag(b) { return b >= settings.red ? 'Red' : b >= settings.amber ? 'Amber' : 'Green'; }
+
+// ======================================================================
+// Helpers
+// ======================================================================
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function m0(n) { return (n < 0 ? '−' : '') + '£' + Math.round(Math.abs(n)).toLocaleString('en-GB'); }
+function m2(n) { return (n < 0 ? '−' : '') + '£' + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function signed0(n) { return (n > 0 ? '+' : '') + m0(n); }
+function pct(a, b) { return b ? (a / b * 100).toFixed(1) + '%' : '–'; }
+function sum(arr, k) { return arr.reduce(function (s, x) { return s + (typeof k === 'function' ? k(x) : x[k]); }, 0); }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ======================================================================
+// Reading the Pyramid ZE1 Period Movement CSV
+// ======================================================================
+function csvLine(line) {
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < line.length; i++) {
+    var ch = line[i];
+    if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+function amount(s, flag) {
+  s = String(s || '').trim(); if (!s) return 0;
+  var neg = /^\(.*\)$/.test(s) || /^-/.test(s);
+  // keep digits and the point only: older exports have "£" that may arrive mis-encoded
+  var v = parseFloat(s.replace(/[^\d.]/g, '')) || 0;
+  // Pyramid marks arrears "Arr" and credit "Pre" (prepaid); the flag decides the sign
+  if (flag === 'Arr') return v;
+  if (flag === 'Pre') return -v;
+  return neg ? -v : v;
+}
+// Scheme numbers, for the plain data export (CC column) which has no scheme names.
+// Replace with your own cost-centre codes, or load a standard report layout which populates them automatically.
+var SCHEMES = {
+  1: 'Scheme 1 — Oak Court',
+  2: 'Scheme 2 — Maple Lodge (Hostel)',
+  3: 'Scheme 3 — Cedar Terrace',
+  4: 'Scheme 4 — Birch Lodge (Hostel)',
+  5: 'Scheme 5 — Willow Mews',
+  6: 'Scheme 6 — Rowan Close',
+  7: 'Scheme 7 — Hawthorn Gardens',
+  8: 'Scheme 8 — Elmwood Flats',
+  9000: 'Suspense',
+  9005: 'Archived Properties',
+  9010: 'Obsolete Properties'
+};
+// Pyramid's numeric tenant keys are five digits, but Excel drops the leading zeros
+function normKey(k) { k = String(k || '').trim(); return /^\d{1,4}$/.test(k) ? k.padStart(5, '0') : k; }
+var MON3 = MONTHS.map(function (m) { return m.slice(0, 3).toLowerCase(); });
+// The month a file was filed under, from its folders (e.g. "Reports 2026\6. June", "Aug 2024", "3. June 25")
+function monthFromPath(path) {
+  var segs = String(path || '').split(/[\\\/]/); segs.pop();
+  var mi = -1, yr = 0;
+  for (var i = segs.length - 1; i >= 0 && !yr; i--) {
+    var s = segs[i];
+    if (mi < 0) {
+      var m = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|octo?(?:ber)?|nov(?:ember)?|dec(?:ember)?)\b/i.exec(s);
+      if (!m) continue;
+      mi = MON3.indexOf(m[1].slice(0, 3).toLowerCase());
+      var after = /^\W*(\d{4}|\d{2})\b/.exec(s.slice(m.index + m[0].length));
+      if (after) { yr = after[1].length === 2 ? 2000 + +after[1] : +after[1]; break; }
+    }
+    var y = /\b(20\d\d)\b/.exec(s); if (y) yr = +y[1];
+  }
+  return mi >= 0 && yr ? { mi: mi, yr: yr } : null;
+}
+// The plain export with no title, sections or scheme headings: Key, Tenant Name, Property Address, B/Forward, flag, Charges, ...
+function plainHeader(c) {
+  c = c.map(function (x) { return x.trim().toLowerCase(); });
+  return c[0] === 'key' && /tenant name/.test(c[1] || '') && /forward/.test(c[3] || '') && /charges/.test(c[5] || '') &&
+    /payments/.test(c[6] || '') && /adjust/.test(c[7] || '') && /balance/.test(c[8] || '');
+}
+function notPM(fileName) { var e = new Error(fileName + ' is not a Pyramid Period Movement report.'); e.notPM = true; return e; }
+function parseReport(text, fileName, path) {
+  var lines = text.replace(/^﻿/, '').split(/\r?\n/);
+  var isData = /^"?CC"?,"?Status"?,"?Key/i.test(lines[0] || '');
+  var isPlain = !isData && plainHeader(csvLine(lines[0] || ''));
+  if (!isData && !isPlain && !/period movement/i.test(lines[0] || '')) throw notPM(fileName);
+  var dm = /(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})[a-z]*,?\s+(\d{4})/.exec(lines[0]);
+  var runDate = dm ? new Date(+dm[3], MONTHS.map(function (m) { return m.slice(0, 3); }).indexOf(cap(dm[2].toLowerCase())), +dm[1]) : null;
+  var fm = /(\d{4})-(\d{2})-(\d{2})/.exec(fileName);
+  if (!runDate && fm) runDate = new Date(+fm[1], +fm[2] - 1, +fm[3]);
+  var filed = monthFromPath(path);
+  if ((isData || isPlain) && !runDate && !filed) throw new Error(fileName + ': the month is taken from the date in the file name (for example ZE1 2026-10-06), so please keep the name Pyramid gave it, or open the whole folder.');
+  var status = isPlain ? 'UNKNOWN' : 'CURRENT', scheme = '', tenants = [], period = null, filters = [];
+  if (isData) {
+    lines.slice(1).forEach(function (raw) {
+      if (!raw.trim()) return;
+      var c = csvLine(raw); if (c.length < 11 || !c[2].trim()) return;
+      var cc = parseInt(c[0], 10);
+      tenants.push({
+        key: normKey(c[2]), name: c[3].trim(), addr: c[4].trim(), scheme: SCHEMES[cc] || 'Scheme ' + c[0].trim(), status: /former/i.test(c[1]) ? 'FORMER' : 'CURRENT',
+        bf: amount(c[5], c[6].trim()), charges: amount(c[7]), payments: amount(c[8]), adj: amount(c[9]), bal: amount(c[10], (c[11] || '').trim())
+      });
+    });
+    lines = [];
+  }
+  lines.forEach(function (raw) {
+    if (!raw.trim()) return;
+    var c = csvLine(raw);
+    var one = c.length === 1 || c.slice(1).every(function (x) { return !x.trim(); });
+    var first = (c[0] || '').trim();
+    if (one) {
+      if (/^(CURRENT|FORMER) TENANTS$/i.test(first)) { status = first.split(' ')[0].toUpperCase(); return; }
+      var p = /^Period\s*=\s*(\w+)/i.exec(first); if (p) { period = p[1]; return; }
+      if (/^[A-Za-z ]+=/.test(first)) { filters.push(first); return; }
+      var sh = /^(\d+)\s*-\s*(.+)$/.exec(first); if (sh) { scheme = sh[2].trim(); SCHEMES[+sh[1]] = scheme; return; }
+      return;
+    }
+    if (!first || first.toLowerCase() === 'key' || c.length < 9) return;
+    tenants.push({
+      key: normKey(first), name: (c[1] || '').trim(), addr: (c[2] || '').trim(), scheme: scheme, status: status,
+      bf: amount(c[3], (c[4] || '').trim()), charges: amount(c[5]), payments: amount(c[6]), adj: amount(c[7]),
+      bal: amount(c[8], (c[9] || '').trim())
+    });
+  });
+  if (!tenants.length) throw new Error(fileName + ' has no tenant rows.');
+  // the month: the report's own "Period = Sep" line, then the folder it was filed in, then the month before the run date
+  var mi = period ? MON3.indexOf(period.slice(0, 3).toLowerCase()) : -1, yr;
+  if (mi >= 0) yr = runDate ? runDate.getFullYear() - (mi > runDate.getMonth() ? 1 : 0) : filed ? filed.yr : new Date().getFullYear();
+  else if (filed) { mi = filed.mi; yr = filed.yr; }
+  else if (runDate) { mi = (runDate.getMonth() + 11) % 12; yr = runDate.getFullYear() - (mi > runDate.getMonth() ? 1 : 0); }
+  else throw new Error(fileName + ': could not tell which month this report is for.');
+  var M = {
+    id: yr + '-' + String(mi + 1).padStart(2, '0'), month: MONTHS[mi], year: yr, short: MONTHS[mi].slice(0, 3) + '-' + String(yr).slice(2),
+    runDate: runDate, fileName: fileName, path: path || fileName, filters: filters, plain: isPlain, rows: tenants,
+    current: tenants.filter(function (t) { return t.status === 'CURRENT'; }),
+    former: tenants.filter(function (t) { return t.status === 'FORMER'; })
+  };
+  return M;
+}
+// The plain export has no current/former split and no schemes. Take each tenant's scheme from the
+// nearest month that has them; a tenant charged rent that month is current, otherwise former
+// (unless the nearest month with statuses, within two months, shows them as current).
+function resolvePlain() {
+  var ids = monthIds(), info = {};
+  ids.forEach(function (id, i) {
+    if (months[id].plain) return;
+    months[id].rows.forEach(function (t) { (info[t.key] = info[t.key] || []).push({ i: i, st: t.status, sc: t.scheme }); });
+  });
+  ids.forEach(function (id, i) {
+    var M = months[id]; if (!M.plain) return;
+    M.rows.forEach(function (t) {
+      var near = null;
+      (info[t.key] || []).forEach(function (p) { var d = Math.abs(p.i - i), nd = near ? Math.abs(near.i - i) : 1e9; if (d < nd || (d === nd && p.i > i)) near = p; });
+      t.scheme = near ? near.sc : 'Scheme not known';
+      t.status = t.charges > 0.005 || (near && near.st === 'CURRENT' && Math.abs(near.i - i) <= 2) ? 'CURRENT' : 'FORMER';
+    });
+    M.current = M.rows.filter(function (t) { return t.status === 'CURRENT'; });
+    M.former = M.rows.filter(function (t) { return t.status === 'FORMER'; });
+  });
+}
+
+// ======================================================================
+// Analysis
+// ======================================================================
+function analyse(M) {
+  var all = M.current.map(function (t) {
+    var kind = schemeKind(t.scheme);
+    var mv = t.bf <= 0.005 && t.bal <= 0.005 ? 'clear' : t.bal < t.bf - 0.005 ? 'down' : t.bal > t.bf + 0.005 ? 'up' : 'same';
+    return Object.assign({}, t, { kind: kind, mv: mv, change: t.bal - t.bf, isNew: t.bf <= 0.005 && t.bal > 0.005, rag: t.bal > 0.005 ? rag(t.bal) : '' });
+  });
+  var base = all.filter(function (t) { return t.kind !== 'Out'; });
+  var arr = base.filter(function (t) { return t.bal > 0.005; });
+  var cred = base.filter(function (t) { return t.bal < -0.005; });
+  var closing = sum(arr, 'bal'), opening = sum(base, function (t) { return Math.max(t.bf, 0); });
+  var charges = sum(base, 'charges'), payments = sum(base, 'payments');
+  function group(list) {
+    var a = list.filter(function (t) { return t.bal > 0.005; });
+    return { n: list.length, inArr: a.length, arrears: sum(a, 'bal'), credit: list.filter(function (t) { return t.bal < -0.005; }).length,
+             charges: sum(list, 'charges'), payments: sum(list, 'payments') };
+  }
+  var schemes = {};
+  base.forEach(function (t) { (schemes[t.scheme] = schemes[t.scheme] || []).push(t); });
+  var watch = arr.filter(function (t) { return t.bal >= settings.watch; }).sort(function (a, b) { return b.bal - a.bal; });
+  var clusters = {};
+  watch.forEach(function (t) { (clusters[t.scheme] = clusters[t.scheme] || []).push(t); });
+  return {
+    M: M, all: all, base: base, arr: arr, cred: cred, closing: closing, opening: opening, charges: charges, payments: payments,
+    adj: sum(base, 'adj'), creditSum: -sum(cred, 'bal'),
+    hostel: group(base.filter(function (t) { return t.kind === 'Hostel'; })),
+    perm: group(base.filter(function (t) { return t.kind === 'Permanent'; })),
+    total: group(base),
+    sites: Object.keys(schemes).map(function (s) { var g = group(schemes[s]); g.name = s; g.kind = schemes[s][0].kind; return g; }),
+    bands: BANDS.map(function (b) { var l = arr.filter(function (t) { return t.bal >= b[0] && t.bal < b[1]; }); return { lo: b[0], label: b[2], n: l.length, sum: sum(l, 'bal'), rag: rag(b[0]) }; }),
+    rags: ['Red', 'Amber', 'Green'].map(function (r) { var l = arr.filter(function (t) { return t.rag === r; }); return { rag: r, n: l.length, sum: sum(l, 'bal') }; }),
+    mv: ['down', 'up', 'same', 'clear'].map(function (k) { var l = base.filter(function (t) { return t.mv === k; }); return { k: k, n: l.length, delta: sum(l, 'change') }; }),
+    newArr: base.filter(function (t) { return t.isNew; }),
+    top: arr.slice().sort(function (a, b) { return b.bal - a.bal; }).slice(0, 10),
+    watch: watch,
+    noPay: watch.filter(function (t) { return t.payments <= 0.005; }),
+    noPayAll: arr.filter(function (t) { return t.payments <= 0.005 && t.charges > 0; }),
+    clusters: Object.keys(clusters).filter(function (s) { return clusters[s].length >= 3; }).map(function (s) { return { name: s, list: clusters[s], sum: sum(clusters[s], 'bal') }; }).sort(function (a, b) { return b.list.length - a.list.length; }),
+    out: all.filter(function (t) { return t.kind === 'Out'; }),
+    formerArr: M.former.filter(function (t) { return t.bal > 0.005; })
+  };
+}
+
+// ======================================================================
+// State
+// ======================================================================
+var months = {};          // id -> parsed report
+var cur = null;           // current month id
+var A = null;             // analysis of the current month
+var view = 'report';
+var sel = {};             // ticked tenant keys
+var sort = { k: 'bal', dir: -1 };
+var AN = {};              // id -> analysis, cleared whenever months or settings change
+var TH = null;            // tenant key -> { name, addr, scheme, pts: { id: row } }
+
+function monthIds() { return Object.keys(months).sort(); }
+function prevOf(id) { var ids = monthIds(), i = ids.indexOf(id); return i > 0 ? months[ids[i - 1]] : null; }
+function an(id) { return AN[id] || (AN[id] = analyse(months[id])); }
+function mlabel(id) { return months[id].month + ' ' + months[id].year; }
+function history() {
+  if (TH) return TH;
+  TH = {};
+  monthIds().forEach(function (id) {
+    months[id].current.concat(months[id].former).forEach(function (t) {
+      var h = TH[t.key] || (TH[t.key] = { key: t.key, pts: {} });
+      h.name = t.name; h.addr = t.addr; h.scheme = t.scheme; h.pts[id] = t;
+    });
+  });
+  return TH;
+}
+
+// ======================================================================
+// Report
+// ======================================================================
+var MV = {
+  down: { label: 'Decreasing', c: 'var(--good)', desc: 'Balances lower' },
+  up: { label: 'Increasing', c: 'var(--crit)', desc: 'Balances higher' },
+  same: { label: 'Unchanged', c: 'var(--neutral)', desc: 'Balance did not move' },
+  clear: { label: 'No arrears', c: 'var(--neutral-2)', desc: 'Clear throughout' }
+};
+function ragChip(r) { return '<span class="rag"><i style="background:' + RAGC[r] + '"></i>' + r + '</span>'; }
+function head(kicker) { return '<div class="print-head"><img src="LOGO_DATA_URI" alt=""><span>Income &amp; Arrears Report · ' + esc(A.M.month + ' ' + A.M.year) + '</span></div><div class="kicker">' + kicker + '</div>'; }
+
+function renderReport() {
+  var M = A.M, prev = prevOf(M.id), PA = prev ? an(prev.id) : null;
+  var monthName = M.month + ' ' + M.year;
+  var prevClosing = PA ? PA.closing : A.opening;
+  var prevLabel = PA ? 'on ' + prev.month : 'since the start of ' + M.month;
+  var dc = A.closing - prevClosing;
+  var red = A.rags[0], amber = A.rags[1], green = A.rags[2];
+  var watchSum = sum(A.watch, 'bal');
+  var h = '';
+
+  // 1. cover and headline figures
+  h += '<section class="sec cover">' + head('Income &amp; arrears reporting') +
+    '<h1>' + esc(monthName) + ' at a glance</h1>' +
+    '<p class="sub">Month-end position for ' + A.total.n + ' tenants (' + A.hostel.n + ' hostel, ' + A.perm.n + ' permanent). Prepared ' + new Date().getDate() + ' ' + MONTHS[new Date().getMonth()] + ' ' + new Date().getFullYear() + ' from the Pyramid period movement report' + (M.runDate ? ' run on ' + M.runDate.getDate() + ' ' + MONTHS[M.runDate.getMonth()] : '') + '.</p>' +
+    '<div class="tiles">' +
+      tile('Closing arrears', m0(A.closing), '<span class="' + (dc > 0 ? 'up' : 'down') + '">' + (dc > 0 ? 'Up ' : 'Down ') + m0(Math.abs(dc)) + ' (' + pct(Math.abs(dc), prevClosing) + ')</span> ' + prevLabel) +
+      tile('Tenants in arrears', A.arr.length, pct(A.arr.length, A.total.n) + ' of ' + A.total.n + ' tenants') +
+      tile('Collection rate', pct(A.payments, A.charges), m0(A.payments) + ' received against ' + m0(A.charges) + ' charged') +
+      tile('Tenants in credit', A.cred.length, 'Credit balances totalling ' + m0(A.creditSum)) +
+      tile('Arrears of ' + m0(settings.watch) + '+', A.watch.length, 'Owing ' + m0(watchSum) + ', ' + pct(watchSum, A.closing) + ' of all arrears') +
+      tile('Red-rated tenants', red.n, 'Owing ' + m0(red.sum) + ', ' + pct(red.sum, A.closing) + ' of all arrears') +
+    '</div></section>';
+
+  // 2. trend (only with two or more months)
+  var ids = monthIds();
+  if (ids.length >= 2) {
+    var series = ids.map(function (id) { var a = an(id); return { id: id, short: months[id].short, v: a.closing, n: a.arr.length }; });
+    var f = series[0], l = series[series.length - 1], d = l.v - f.v;
+    h += '<section class="sec">' + head('Arrears trend') +
+      '<h2>Closing arrears are ' + (d <= 0 ? 'down ' : 'up ') + pct(Math.abs(d), f.v) + ' since ' + esc(months[f.id].month + ' ' + months[f.id].year) + '</h2>' +
+      lineChart(series) +
+      '<div class="callouts">' +
+        callout(signed0(d), 'Change in month-end arrears, ' + f.short + ' to ' + l.short) +
+        callout(f.n + ' → ' + l.n, 'Tenants in arrears, ' + f.short + ' to ' + l.short) +
+        callout(signed0(dc), 'Change ' + prevLabel) +
+      '</div><div class="src">Months loaded: ' + series.map(function (s) { return s.short; }).join(', ') + '. Add more with Add months.</div></section>';
+  }
+
+  // 3. income collection
+  h += '<section class="sec">' + head('Income collection') +
+    '<h2>Income received was ' + pct(A.payments, A.charges) + ' of rent charged</h2>' +
+    '<div class="cols"><div>' +
+      '<div class="tiles" style="grid-template-columns:1fr 1fr">' +
+        tile('Rent charged', m0(A.charges), 'In ' + esc(M.month)) +
+        tile('Income received', m0(A.payments), (A.payments >= A.charges ? m0(A.payments - A.charges) + ' more than charged' : m0(A.charges - A.payments) + ' less than charged')) +
+      '</div>' +
+      '<p class="note" style="margin-top:14px">Adjustments this month: ' + m0(A.adj) + '. ' + (A.noPayAll.length ? plural(A.noPayAll.length, 'tenant') + ' in arrears paid nothing in ' + esc(M.month) + ' (owing ' + m0(sum(A.noPayAll, 'bal')) + ').' : 'Every tenant in arrears made a payment this month.') + '</p>' +
+    '</div><div>' + collectionBars() + '</div></div>' +
+    '<div class="src">Collection rate = income received ÷ rent charged, so it can be over 100% when arrears are being paid off.</div></section>';
+
+  // 4. hostel and permanent
+  var hp = A.hostel, pm = A.perm, tt = A.total;
+  var bigger = hp.arrears > pm.arrears ? 'Hostels' : 'Permanent homes';
+  h += '<section class="sec">' + head('Hostel and permanent') +
+    '<h2>' + bigger + ' hold ' + pct(Math.max(hp.arrears, pm.arrears), A.closing) + ' of the arrears</h2>' +
+    '<table class="t"><tr><th>Measure</th><th class="n">Hostel</th><th class="n">Permanent</th><th class="n">Total</th></tr>' +
+      row3('Tenants', hp.n, pm.n, tt.n) + row3('Tenants in arrears', hp.inArr, pm.inArr, tt.inArr) +
+      row3('% in arrears', pct(hp.inArr, hp.n), pct(pm.inArr, pm.n), pct(tt.inArr, tt.n)) +
+      row3('Tenants in credit', hp.credit, pm.credit, tt.credit) +
+      row3('Closing arrears', m0(hp.arrears), m0(pm.arrears), m0(tt.arrears)) +
+      row3('Average balance per tenant in arrears', hp.inArr ? m0(hp.arrears / hp.inArr) : '–', pm.inArr ? m0(pm.arrears / pm.inArr) : '–', tt.inArr ? m0(tt.arrears / tt.inArr) : '–') +
+      row3('Rent charged', m0(hp.charges), m0(pm.charges), m0(tt.charges)) +
+      row3('Income received', m0(hp.payments), m0(pm.payments), m0(tt.payments)) +
+      row3('Collection rate', pct(hp.payments, hp.charges), pct(pm.payments, pm.charges), pct(tt.payments, tt.charges)) +
+    '</table></section>';
+
+  // 5. bands and ratings
+  var maxBand = Math.max.apply(null, A.bands.map(function (b) { return b.sum; })) || 1;
+  var biggest = A.bands.slice().sort(function (a, b) { return b.sum - a.sum; })[0];
+  h += '<section class="sec">' + head('Arrears by band and rating') +
+    '<h2>' + (biggest.n ? plural(biggest.n, 'tenant') + ' owing ' + esc(biggest.label.replace('Below', 'below')) + ' hold ' + pct(biggest.sum, A.closing) + ' of arrears' : 'No tenants in arrears') + '</h2>' +
+    '<div class="rag3" style="margin-bottom:18px">' + A.rags.map(function (r) {
+      var range = r.rag === 'Red' ? m0(settings.red) + ' and above' : r.rag === 'Amber' ? m0(settings.amber) + ' – ' + m0(settings.red - 1) : 'Under ' + m0(settings.amber);
+      return '<div class="tile" style="--c:' + RAGC[r.rag] + '"><div class="l">' + ragChip(r.rag) + ' · ' + range + '</div><div class="v">' + r.n + '</div><div class="s">' + m0(r.sum) + ', ' + pct(r.sum, A.closing) + ' of closing arrears</div></div>';
+    }).join('') + '</div>' +
+    A.bands.map(function (b) {
+      return '<div class="hb" data-tip="' + esc(b.label + ': ' + plural(b.n, 'tenant') + ', ' + m0(b.sum) + ' (' + pct(b.sum, A.closing) + ')') + '"><div class="lab">' + esc(b.label) + '<small>' + plural(b.n, 'tenant') + '</small></div>' +
+        '<div class="track"><div class="fill" style="width:' + (b.sum / maxBand * 100).toFixed(2) + '%;background:' + RAGC[b.rag] + '"></div></div>' +
+        '<div class="val">' + m0(b.sum) + ' <small>· ' + pct(b.sum, A.closing) + '</small></div>' + ragChip(b.rag) + '</div>';
+    }).join('') +
+    '<div class="src">' + plural(A.base.length - A.arr.length, 'tenant') + ' with no arrears not shown. Bar length = arrears (£). Ratings: Red from ' + m0(settings.red) + ', Amber from ' + m0(settings.amber) + ' (change in Settings).</div></section>';
+
+  // 6. movement
+  var dn = A.mv[0], up = A.mv[1];
+  h += '<section class="sec">' + head('Month-on-month movement') +
+    '<h2>' + plural(dn.n, 'balance') + ' fell and ' + up.n + ' rose in ' + esc(M.month) + '</h2>' +
+    '<div class="stack" role="img" aria-label="Movement of ' + A.base.length + ' tenants">' + A.mv.map(function (x) {
+      var w = x.n / A.base.length * 100;
+      return x.n ? '<div style="flex:' + x.n + ';background:' + MV[x.k].c + (x.k === 'clear' ? ';color:var(--ink)' : '') + '" data-tip="' + esc(MV[x.k].label + ': ' + plural(x.n, 'tenant') + ' (' + pct(x.n, A.base.length) + ')') + '">' + (w > 7 ? x.n : '') + '</div>' : '';
+    }).join('') + '</div>' +
+    '<div class="legend">' + A.mv.map(function (x) {
+      var d = x.k === 'down' ? 'Balances ' + m0(-x.delta) + ' lower.' : x.k === 'up' ? 'Balances ' + m0(x.delta) + ' higher.' : MV[x.k].desc + '.';
+      return '<div class="k"><i style="background:' + MV[x.k].c + '"></i><div><b>' + x.n + '</b><span>' + MV[x.k].label + ' · ' + pct(x.n, A.base.length) + ' of tenants. ' + d + '</span></div></div>';
+    }).join('') + '</div>' +
+    '<div class="callouts">' + callout(A.newArr.length, plural(A.newArr.length, 'tenant') + ' new to arrears in ' + esc(M.month) + (PA ? ', against ' + PA.newArr.length + ' in ' + prev.month : '') + ', owing ' + m0(sum(A.newArr, 'bal'))) + '</div>' +
+    '<div class="src">Movement compares each tenant\'s closing balance with their balance brought forward at the start of the month.</div></section>';
+
+  // 7. top 10
+  var topSum = sum(A.top, 'bal');
+  h += '<section class="sec">' + head('Priority cases') +
+    '<h2>The top ' + A.top.length + ' tenants owe ' + m0(topSum) + ', ' + pct(topSum, A.closing) + ' of arrears</h2>' +
+    '<table class="t"><tr><th>#</th><th>Tenant</th><th>Scheme</th><th>Type</th><th class="n">Arrears</th><th class="n">Change</th><th class="n">Paid in ' + esc(M.month) + '</th><th>Rating</th></tr>' +
+    A.top.map(function (t, i) {
+      return '<tr data-tenant="' + esc(t.key) + '"><td>' + (i + 1) + '</td><td>' + esc(t.name) + '<small>' + esc(t.key) + ' · ' + esc(t.addr) + '</small></td><td>' + esc(t.scheme) + '</td><td>' + t.kind + '</td><td class="n">' + m0(t.bal) + '</td>' +
+        '<td class="n ' + (t.change > 0.005 ? 'up' : t.change < -0.005 ? 'down' : '') + '">' + (Math.abs(t.change) < 0.005 ? '–' : signed0(t.change)) + '</td><td class="n">' + m0(t.payments) + '</td><td>' + ragChip(t.rag) + '</td></tr>';
+    }).join('') + '</table></section>';
+
+  // 8. watch list
+  var wp = A.watch.filter(function (t) { return t.kind === 'Permanent'; }), wh = A.watch.filter(function (t) { return t.kind === 'Hostel'; });
+  var wUp = A.watch.filter(function (t) { return t.mv === 'up'; }).length, wSame = A.watch.filter(function (t) { return t.mv === 'same'; }).length, wDn = A.watch.filter(function (t) { return t.mv === 'down'; }).length;
+  var cl = A.clusters[0];
+  h += '<section class="sec">' + head('Watch list: arrears of ' + m0(settings.watch) + '+') +
+    '<h2>' + plural(A.watch.length, 'tenant') + ' owe ' + m0(settings.watch) + ' or more, ' + pct(watchSum, A.closing) + ' of arrears</h2>' +
+    '<div class="tiles">' +
+      tile('Watch list total', m0(watchSum), plural(wp.length, 'permanent tenant') + ' (' + m0(sum(wp, 'bal')) + '), ' + plural(wh.length, 'hostel tenant') + ' (' + m0(sum(wh, 'bal')) + ')') +
+      tile('No payment in ' + esc(M.month), plural(A.noPay.length, 'tenant'), A.noPay.length ? m0(sum(A.noPay, 'bal')) + ' owed: ' + A.noPay.map(function (t) { return esc(t.name) + ' (' + m0(t.bal) + ')'; }).join(', ') : 'Every watch-list tenant paid something') +
+      tile('Direction of travel', wUp + ' rising, ' + wSame + ' flat, ' + wDn + ' falling', A.watch.length ? pct(wDn, A.watch.length) + ' of the watch list reduced their balance' : '') +
+    '</div>' +
+    (A.clusters.length ? '<div class="callouts">' + A.clusters.slice(0, 3).map(function (c) {
+      var r = c.list.filter(function (t) { return t.mv === 'up'; }).length;
+      return callout(esc(c.name), plural(c.list.length, 'watch-list tenant') + ' owing ' + m0(c.sum) + '. ' + r + ' balance' + (r === 1 ? '' : 's') + ' rising.');
+    }).join('') + '</div>' : '') +
+    '<table class="t" style="margin-top:16px"><tr><th>Tenant</th><th>Scheme</th><th class="n">Arrears</th><th class="n">Change</th><th class="n">Paid</th><th>Movement</th></tr>' +
+    A.watch.map(function (t) { return '<tr data-tenant="' + esc(t.key) + '"><td>' + esc(t.name) + '<small>' + esc(t.key) + '</small></td><td>' + esc(t.scheme) + '</td><td class="n">' + m0(t.bal) + '</td><td class="n ' + (t.change > 0.005 ? 'up' : t.change < -0.005 ? 'down' : '') + '">' + (Math.abs(t.change) < 0.005 ? '–' : signed0(t.change)) + '</td><td class="n">' + m0(t.payments) + '</td><td>' + MV[t.mv].label + '</td></tr>'; }).join('') +
+    '</table></section>';
+
+  // 9. suggested actions
+  var acts = [];
+  if (A.noPay.length) acts.push(['Contact the ' + plural(A.noPay.length, 'non-payer'), plural(A.noPay.length, 'watch-list tenant') + ' paid nothing in ' + M.month + ' (' + m0(sum(A.noPay, 'bal')) + ' combined). Agree payment plans and decide whether any balance over £10,000 moves to legal review.']);
+  if (red.n) acts.push(['Set a case plan for each Red tenant', plural(red.n, 'tenant') + ' hold ' + m0(red.sum) + '. Agree an owner, a next step and a review date for each, starting with the ' + m0(A.top[0].bal) + ' balance.']);
+  if (amber.n) acts.push(['Stop Amber balances turning Red', plural(amber.n, 'tenant') + ' owe ' + m0(amber.sum) + '. Early contact and affordable repayment plans keep them below the ' + m0(settings.red) + ' Red line.']);
+  if (cl) {
+    var clUp = cl.list.filter(function (t) { return t.mv === 'up'; }).length;
+    acts.push(['Take a joint approach at ' + cl.name, plural(cl.list.length, 'watch-list tenant') + ' owe ' + m0(cl.sum) + (clUp ? ' and ' + (clUp === 1 ? '1 balance is' : clUp + ' balances are') + ' rising' : '') + '. Coordinate visits and support offers across the block.']);
+  }
+  if (A.newArr.length) acts.push(['Send Arrears letter 1 to new cases', plural(A.newArr.length, 'tenant') + ' fell into arrears in ' + M.month + ' (' + m0(sum(A.newArr, 'bal')) + '). Use the Tenants tab, filter New to arrears and copy them to the Letter Writer.']);
+  if (up.n) acts.push(['Check the ' + plural(up.n, 'rising balance'), plural(up.n, 'tenant') + ' owe ' + m0(up.delta) + ' more than at the start of the month. Check for benefit changes or missed payment plans.']);
+  h += '<section class="sec">' + head('Suggested actions') +
+    '<h2>' + (acts.length ? cap(['One', 'Two', 'Three', 'Four'][Math.min(acts.length, 4) - 1].toLowerCase()) + ' priorit' + (acts.length === 1 ? 'y' : 'ies') + ' for ' + MONTHS[(MONTHS.indexOf(M.month) + 1) % 12] : 'No actions needed') + '</h2>' +
+    '<div class="actions">' + acts.slice(0, 4).map(function (a, i) { return '<div class="action"><div class="no">0' + (i + 1) + '</div><h3>' + esc(a[0]) + '</h3><p>' + esc(a[1]) + '</p></div>'; }).join('') + '</div>' +
+    '<div class="src">Suggested from the figures. Owners and target dates to be agreed at the review meeting.</div></section>';
+
+  // 10. basis of preparation
+  var outSchemes = {};
+  A.out.forEach(function (t) { outSchemes[t.scheme] = outSchemes[t.scheme] || { n: 0, arr: 0 }; outSchemes[t.scheme].n++; if (t.bal > 0) outSchemes[t.scheme].arr += t.bal; });
+  h += '<section class="sec">' + head('Appendix') + '<h2>Basis of preparation and data notes</h2><div class="defs">' +
+    '<p><b>Source:</b> Pyramid ZE1 Period Movement report for ' + esc(monthName) + ' (' + esc(M.fileName) + '), ' + A.total.n + ' current tenants (' + A.hostel.n + ' hostel, ' + A.perm.n + ' permanent).</p>' +
+    '<p><b>Closing arrears:</b> balances owed after charges, payments and adjustments. Credit balances (' + m0(A.creditSum) + ' across ' + A.cred.length + ' tenants) are reported separately.</p>' +
+    '<p><b>Collection rate:</b> income received divided by rent charged, so it can exceed 100%.</p>' +
+    '<p><b>Movement:</b> closing balance against the balance brought forward. "No arrears" means no arrears at the start or end of the month.</p>' +
+    '<p><b>Left out of the figures:</b> ' + (Object.keys(outSchemes).length ? Object.keys(outSchemes).map(function (s) { return esc(s) + ' (' + plural(outSchemes[s].n, 'tenant') + ', ' + m0(outSchemes[s].arr) + ' arrears)'; }).join('; ') : 'nothing') + '. Change this in Settings.</p>' +
+    (A.formerArr.length ? '<p><b>Former tenants:</b> ' + plural(A.formerArr.length, 'former tenant') + ' owe ' + m0(sum(A.formerArr, 'bal')) + '. Not included above.</p>' : '<p><b>Former tenants:</b> not in this file. Run the report with Tenant Status = All Tenants to include former tenant arrears.</p>') +
+    '<p><b>Hostels:</b> ' + A.sites.filter(function (s) { return s.kind === 'Hostel'; }).map(function (s) { return esc(s.name); }).join(', ') + '.</p>' +
+    '</div></section>';
+
+  $('view-report').innerHTML = h;
+}
+function tile(l, v, s) { return '<div class="tile"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>'; }
+function callout(b, s) { return '<div class="callout"><b>' + b + '</b><span>' + s + '</span></div>'; }
+function row3(l, a, b, c) { return '<tr><td>' + l + '</td><td class="n">' + a + '</td><td class="n">' + b + '</td><td class="n">' + c + '</td></tr>'; }
+
+function collectionBars() {
+  var hostels = A.sites.filter(function (s) { return s.kind === 'Hostel'; }).sort(function (a, b) { return b.charges - a.charges; });
+  var rows = hostels.map(function (s) { return { name: s.name, r: s.charges ? s.payments / s.charges : 0, s: s }; });
+  rows.push({ name: 'All hostels', r: A.hostel.charges ? A.hostel.payments / A.hostel.charges : 0, s: A.hostel, bold: true });
+  rows.push({ name: 'Permanent homes', r: A.perm.charges ? A.perm.payments / A.perm.charges : 0, s: A.perm, bold: true });
+  var max = Math.max(1.1, Math.max.apply(null, rows.map(function (r) { return r.r; })) * 1.05);
+  return '<div style="font-size:13px;font-weight:600;margin-bottom:12px">Collection by site</div>' + rows.map(function (r) {
+    var w = r.r / max * 100;
+    return '<div class="hb" style="grid-template-columns:130px minmax(0,1fr) 62px" data-tip="' + esc(r.name + ': ' + m0(r.s.payments) + ' received, ' + m0(r.s.charges) + ' charged') + '">' +
+      '<div class="lab"' + (r.bold ? ' style="font-weight:600"' : '') + '>' + esc(r.name) + '<small>' + m0(r.s.payments) + ' of ' + m0(r.s.charges) + '</small></div>' +
+      '<div class="track"><div class="fill" style="width:' + w.toFixed(2) + '%;background:var(--series)"></div><div class="ref100" style="left:' + (100 / max).toFixed(2) + '%">' + (r === rows[0] ? '<span>100%</span>' : '') + '</div></div>' +
+      '<div class="val">' + (r.r * 100).toFixed(1) + '%</div></div>';
+  }).join('');
+}
+
+function lineChart(series) {
+  var W = 1000, H = 260, pl = 64, pr = 70, pt = 18, pb = 30;
+  var max = Math.max.apply(null, series.map(function (s) { return s.v; }));
+  var step = Math.pow(10, Math.floor(Math.log10(max || 1))); var top = Math.ceil(max / step) * step; if (top / step < 4) { step /= 2; top = Math.ceil(max / step) * step; }
+  function x(i) { return pl + (series.length === 1 ? 0 : i / (series.length - 1)) * (W - pl - pr); }
+  function y(v) { return pt + (1 - v / top) * (H - pt - pb); }
+  var g = '';
+  for (var v = 0; v <= top + 1e-6; v += step) g += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v >= 1000 ? '£' + (v / 1000) + 'k' : '£' + v) + '</text>';
+  var every = Math.ceil(series.length / 9);
+  series.forEach(function (s, i) { if (i % every === 0 || i === series.length - 1) g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + s.short + '</text>'; });
+  g += '<line class="ax" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
+  g += '<polyline class="ln" points="' + series.map(function (s, i) { return x(i) + ',' + y(s.v); }).join(' ') + '"/>';
+  series.forEach(function (s, i) {
+    g += '<circle class="pt" r="4.5" cx="' + x(i) + '" cy="' + y(s.v) + '"/>' +
+      '<rect x="' + (x(i) - 18) + '" y="' + pt + '" width="36" height="' + (H - pt - pb) + '" fill="transparent" data-tip="' + esc(months[s.id].month + ' ' + months[s.id].year + ': ' + m0(s.v) + ' closing arrears, ' + s.n + ' tenants in arrears') + '"/>';
+  });
+  var f = series[0], l = series[series.length - 1];
+  g += '<text class="lbl" x="' + (x(series.length - 1) + 10) + '" y="' + (y(l.v) + 4) + '">' + m0(l.v) + '</text>';
+  if (series.length > 1) g += '<text class="lbl" x="' + (x(0)) + '" y="' + (y(f.v) - 10) + '" text-anchor="start">' + m0(f.v) + '</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Closing arrears by month">' + g + '</svg>';
+}
+
+// ======================================================================
+// Charts (SVG), shared by the dashboard and the tenant panel
+// ======================================================================
+function nice(max, min) {
+  min = Math.min(0, min || 0); max = Math.max(0, max || 0);
+  var span = max - min || 1, step = Math.pow(10, Math.floor(Math.log10(span)));
+  if (span / step < 2.5) step /= step >= 100 ? 4 : 5; else if (span / step < 5) step /= 2;   // whole-number steps for small counts
+  return { lo: Math.floor(min / step) * step, hi: Math.ceil(max / step) * step || step, step: step };
+}
+function axisLab(v, unit) {
+  if (unit === '%') return Math.round(v) + '%';
+  if (unit === '#') return String(Math.abs(Math.round(v)));   // counts either side of the line
+  if (unit !== '£') return String(Math.round(v));
+  var a = Math.abs(v), s = v < 0 ? '−' : '';
+  return s + '£' + (a >= 1000 ? +(a / 1000).toFixed(1) + 'k' : Math.round(a));
+}
+function k0(n) { return Math.abs(n) >= 10000 ? (n < 0 ? '−' : '') + '£' + Math.round(Math.abs(n) / 1000) + 'k' : m0(n); }
+// x is a band per month, so lines and columns line up across charts
+function frame(ids, sc, unit, W, H, pl, pr, noSel) {
+  var pt = 14, pb = 30, n = ids.length, bw = (W - pl - pr) / n;
+  var f = { W: W, H: H, bw: bw, top: pt, bottom: H - pb,
+    x: function (i) { return pl + bw * (i + 0.5); },
+    y: function (v) { return pt + (sc.hi - v) / (sc.hi - sc.lo) * (H - pt - pb); } };
+  var g = '', ci = noSel ? -1 : ids.indexOf(cur);
+  if (ci >= 0 && n > 1) g += '<rect class="selband" x="' + (pl + bw * ci) + '" y="' + pt + '" width="' + bw + '" height="' + (H - pt - pb) + '" rx="4"/>';
+  for (var v = sc.lo; v <= sc.hi + sc.step / 1000; v += sc.step) {
+    g += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + f.y(v) + '" y2="' + f.y(v) + '"/><text x="' + (pl - 8) + '" y="' + (f.y(v) + 4) + '" text-anchor="end">' + axisLab(v, unit) + '</text>';
+  }
+  g += '<line class="ax" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + f.y(0) + '" y2="' + f.y(0) + '"/>';
+  var every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - pl - pr) / 56))));
+  ids.forEach(function (id, i) { if ((n - 1 - i) % every === 0) g += '<text x="' + f.x(i) + '" y="' + (H - pb + 18) + '" text-anchor="middle">' + months[id].short + '</text>'; });
+  f.svg = g;
+  return f;
+}
+// one hover target per month: tooltip, crosshair on line charts, click to pick the month
+function hover(f, ids, tips, line, attr) {
+  return ids.map(function (id, i) {
+    return '<g class="hv" ' + (attr || 'data-month') + '="' + id + '" data-tip="' + esc(tips[i]) + '"><rect class="hit" x="' + (f.x(i) - f.bw / 2) + '" y="' + f.top + '" width="' + f.bw + '" height="' + (f.bottom - f.top) + '"/>' +
+      (line ? '<line class="xh" x1="' + f.x(i) + '" x2="' + f.x(i) + '" y1="' + f.top + '" y2="' + f.bottom + '"/>' : '') + '</g>';
+  }).join('');
+}
+// a bar with 4px rounded corners on the end away from the baseline
+function bar(x, w, y0, y1, fill, r) {
+  var h = Math.abs(y0 - y1); if (h < 0.5) return '';
+  r = Math.min(r == null ? 4 : r, h, w / 2);
+  var s = y1 < y0 ? 1 : -1;
+  return '<path d="M' + x + ',' + y0 + 'V' + (y1 + s * r) + 'Q' + x + ',' + y1 + ' ' + (x + r) + ',' + y1 + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y1 + ' ' + (x + w) + ',' + (y1 + s * r) + 'V' + y0 + 'Z" fill="' + fill + '"/>';
+}
+function svgWrap(f, inner, label) { return '<svg viewBox="0 0 ' + f.W + ' ' + f.H + '" width="100%" role="img" aria-label="' + esc(label) + '">' + inner + '</svg>'; }
+function legend(items) { return '<div class="lg">' + items.map(function (it) { return '<span><i style="background:' + it[1] + '"></i>' + esc(it[0]) + '</span>'; }).join('') + '</div>'; }
+// polyline that breaks where a month is missing (null)
+function linePath(f, vals) {
+  var d = '', pen = false;
+  vals.forEach(function (v, i) { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + f.x(i).toFixed(1) + ',' + f.y(v).toFixed(1); pen = true; });
+  return d;
+}
+function spark(vals, W, H, hi) {
+  var ok = vals.filter(function (v) { return v != null; });
+  if (ok.length < 2) return '<svg width="' + W + '" height="' + H + '"></svg>';
+  var mx = Math.max.apply(null, ok), mn = Math.min.apply(null, ok.concat(0)), span = (mx - mn) || 1;
+  function x(i) { return 2 + i / (vals.length - 1) * (W - 6); }
+  function y(v) { return 3 + (mx - v) / span * (H - 6); }
+  var d = '', pen = false, last = -1;
+  vals.forEach(function (v, i) { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; last = i; });
+  var di = hi != null && vals[hi] != null ? hi : last;
+  return '<svg class="spark" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
+    (mn < 0 ? '<line class="gl" x1="0" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '"/>' : '') +
+    '<path d="' + d + '" fill="none" stroke="var(--series)" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<circle cx="' + x(di) + '" cy="' + y(vals[di]) + '" r="2.5" fill="var(--series)"/></svg>';
+}
+
+// ======================================================================
+// Dashboard: every loaded month, filtered by the slicers
+// ======================================================================
+var dash = { from: '', to: '', type: '', scheme: '', allSchemes: false };
+function inDash(t) { return (!dash.type || t.kind === dash.type) && (!dash.scheme || t.scheme === dash.scheme); }
+function rangeIds() { return monthIds().filter(function (id) { return id >= dash.from && id <= dash.to; }); }
+function metrics(id) {
+  var a = an(id), b = a.base.filter(inDash), arr = b.filter(function (t) { return t.bal > 0.005; });
+  var fa = months[id].former.filter(function (t) {
+    var k = schemeKind(t.scheme);
+    return t.bal > 0.005 && k !== 'Out' && (!dash.type || k === dash.type) && (!dash.scheme || t.scheme === dash.scheme);
+  });
+  function rg(r) { return arr.filter(function (t) { return t.rag === r; }).length; }
+  var up = b.filter(function (t) { return t.mv === 'up'; }), dn = b.filter(function (t) { return t.mv === 'down'; }), nw = b.filter(function (t) { return t.isNew; });
+  return {
+    id: id, n: b.length, nArr: arr.length, closing: sum(arr, 'bal'), charges: sum(b, 'charges'), payments: sum(b, 'payments'),
+    hostel: sum(arr.filter(function (t) { return t.kind === 'Hostel'; }), 'bal'), perm: sum(arr.filter(function (t) { return t.kind === 'Permanent'; }), 'bal'),
+    red: rg('Red'), amber: rg('Amber'), green: rg('Green'),
+    up: up.length, upSum: sum(up, 'change'), down: dn.length, downSum: -sum(dn, 'change'), newN: nw.length, newSum: sum(nw, 'bal'),
+    hasFormer: months[id].former.length > 0, former: sum(fa, 'bal'), formerN: fa.length
+  };
+}
+function rate(m) { return m.charges ? m.payments / m.charges * 100 : 0; }
+
+function renderDash() {
+  var el = $('view-dash'), all = monthIds();
+  if (!all.length) { el.innerHTML = ''; return; }
+  var ids = rangeIds(); if (!ids.length) { dash.from = all[0]; dash.to = all[all.length - 1]; ids = all; }
+  var ms = ids.map(metrics), byId = {};
+  ms.forEach(function (m) { byId[m.id] = m; });
+  var m = byId[cur] || metrics(cur), ci = ids.indexOf(cur);
+  var p = prevOf(cur), pm = p ? byId[p.id] || metrics(p.id) : null;
+  var yid = (+cur.slice(0, 4) - 1) + cur.slice(4), ym = months[yid] ? byId[yid] || metrics(yid) : null;
+  var opt = function (sel) { return all.map(function (id) { return '<option value="' + id + '"' + (id === sel ? ' selected' : '') + '>' + mlabel(id) + '</option>'; }).join(''); };
+  var schemes = {};
+  all.forEach(function (id) { an(id).base.forEach(function (t) { if (!dash.type || t.kind === dash.type) schemes[t.scheme] = 1; }); });
+  var h = '<div class="dslicers">' +
+    '<span class="lbl">Months</span><select class="pill" data-d="from" aria-label="From">' + opt(dash.from) + '</select><span class="note">to</span><select class="pill" data-d="to" aria-label="To">' + opt(dash.to) + '</select>' +
+    '<span class="seg" role="group" aria-label="Range">' + [[6, '6 months'], [12, '12 months'], [0, 'All']].map(function (r) {
+      var on = r[0] ? ids.length === Math.min(r[0], all.length) && dash.to === all[all.length - 1] : ids.length === all.length;
+      return '<button type="button" data-range="' + r[0] + '" aria-pressed="' + on + '">' + r[1] + '</button>';
+    }).join('') + '</span>' +
+    '<span class="seg" role="group" aria-label="Type">' + [['', 'All homes'], ['Hostel', 'Hostel'], ['Permanent', 'Permanent']].map(function (r) { return '<button type="button" data-dtype="' + r[0] + '" aria-pressed="' + (dash.type === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</span>' +
+    '<select class="pill" data-d="scheme" aria-label="Scheme"><option value="">All schemes</option>' + Object.keys(schemes).sort().map(function (s) { return '<option' + (s === dash.scheme ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
+    (dash.type || dash.scheme || ids.length !== all.length ? '<button class="btn small" type="button" data-dreset>Clear filters</button>' : '') +
+    '<span class="spacer"></span><span class="note">Showing <b>' + esc(mlabel(cur)) + '</b>. Click a month on any chart to change it.</span></div>';
+
+  // headline cards
+  function delta(v, pv, fmt, upBad, label) {
+    if (pv == null) return '';
+    var d = v - pv; if (Math.abs(d) < 0.0005) return '<div class="d">No change ' + label + '</div>';
+    return '<div class="d"><span class="' + ((d > 0) === upBad ? 'up' : 'down') + '">' + (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d)) + '</span> ' + label + '</div>';
+  }
+  function kcard(l, v, fmt, upBad, val) {
+    return '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div>' +
+      delta(val(m), pm && val(pm), fmt, upBad, 'on ' + (p ? p.short : '')) + delta(val(m), ym && val(ym), fmt, upBad, 'on a year ago') +
+      spark(ms.map(val), 220, 34, ci) + '</div>';
+  }
+  var pp = function (x) { return x.toFixed(1) + ' pts'; };
+  h += '<div class="kpis">' +
+    kcard('Closing arrears', m0(m.closing), m0, true, function (x) { return x.closing; }) +
+    kcard('Tenants in arrears', m.nArr + '<small> of ' + m.n + '</small>', function (x) { return Math.round(x); }, true, function (x) { return x.nArr; }) +
+    kcard('Collection rate', rate(m).toFixed(1) + '%', pp, false, rate) +
+    kcard('Average owed', m.nArr ? m0(m.closing / m.nArr) : '–', m0, true, function (x) { return x.nArr ? x.closing / x.nArr : 0; }) +
+    (m.hasFormer ? kcard('Former tenant arrears', m0(m.former), m0, true, function (x) { return x.hasFormer ? x.former : null; })
+      : '<div class="card kpi"><div class="l">Former tenant arrears</div><div class="v">–</div><div class="d">Not in ' + esc(months[cur].month) + '\'s file (run with All Tenants)</div></div>') +
+    '</div>';
+
+  h += '<div class="dgrid">';
+  // arrears over time
+  var two = !dash.type;
+  h += '<div class="card s8"><h3>Arrears over time</h3><div class="sub">Closing arrears owed by current tenants at each month end' + (dash.scheme ? ', ' + esc(dash.scheme) : '') + '</div>' +
+    (two ? legend([['Hostel', 'var(--c-hostel)'], ['Permanent', 'var(--c-perm)']]) : legend([[dash.type, dash.type === 'Hostel' ? 'var(--c-hostel)' : 'var(--c-perm)']])) +
+    areaChart(ids, ms, two) + '</div>';
+  // bridge from the start of the range to the selected month
+  h += '<div class="card s4">' + bridge(ids) + '</div>';
+  // collection rate
+  var rates = ms.map(rate), avgRate = sum(ms, 'payments') / (sum(ms, 'charges') || 1) * 100;
+  h += '<div class="card s6"><h3>Collection rate</h3><div class="sub">Income received as a share of rent charged. ' + avgRate.toFixed(1) + '% across these ' + plural(ids.length, 'month') + '.</div>' +
+    colChart(ids, rates, { unit: '%', ref: 100, refLabel: '100%', color: 'var(--series)', fmt: function (v) { return v.toFixed(0) + '%'; },
+      tips: ms.map(function (x) { return mlabel(x.id) + '\nCollection rate ' + rate(x).toFixed(1) + '%\nReceived ' + m0(x.payments) + '\nCharged ' + m0(x.charges); }) }) + '</div>';
+  // ratings
+  h += '<div class="card s6"><h3>Tenants in arrears by rating</h3><div class="sub">Red from ' + m0(settings.red) + ', Amber from ' + m0(settings.amber) + '</div>' +
+    legend([['Red', 'var(--crit)'], ['Amber', 'var(--warn)'], ['Green', 'var(--good)']]) +
+    stackChart(ids, [['Red', 'var(--crit)', ms.map(function (x) { return x.red; })], ['Amber', 'var(--warn)', ms.map(function (x) { return x.amber; })], ['Green', 'var(--good)', ms.map(function (x) { return x.green; })]],
+      ms.map(function (x) { return mlabel(x.id) + '\n' + x.nArr + ' in arrears\nRed ' + x.red + ' · Amber ' + x.amber + ' · Green ' + x.green; })) + '</div>';
+  // rising and falling
+  h += '<div class="card s6"><h3>Balances rising and falling</h3><div class="sub">Tenants whose balance owed went up (above the line) or down (below) in the month</div>' +
+    legend([['Rising', 'var(--crit)'], ['Falling', 'var(--good)']]) + divergeChart(ids, ms) + '</div>';
+  // new to arrears
+  h += '<div class="card s6"><h3>New to arrears</h3><div class="sub">Tenants with no arrears at the start of the month who owed at the end. ' + sum(ms, 'newN') + ' across these months.</div>' +
+    colChart(ids, ms.map(function (x) { return x.newN; }), { unit: '', color: 'var(--series)', fmt: function (v) { return String(v); },
+      tips: ms.map(function (x) { return mlabel(x.id) + '\n' + plural(x.newN, 'tenant') + ' new to arrears\nOwing ' + m0(x.newSum); }) }) + '</div>';
+  // schemes
+  h += '<div class="card s12">' + heatmap(ids) + '</div>';
+  // tenant tables
+  h += tenantTables(ids);
+  h += '</div><div class="src" style="margin-top:12px">' + plural(all.length, 'month') + ' loaded, ' + esc(mlabel(all[0])) + ' to ' + esc(mlabel(all[all.length - 1])) + '. ' +
+    'Months taken from the plain export (no current/former split or scheme names) use each tenant\'s scheme from the nearest month that has it: ' +
+    (all.filter(function (id) { return months[id].plain; }).map(function (id) { return months[id].short; }).join(', ') || 'none') + '.</div>';
+  el.innerHTML = h;
+}
+
+function areaChart(ids, ms, two) {
+  var vals = ms.map(function (x) { return x.closing; }), sc = nice(Math.max.apply(null, vals));
+  var f = frame(ids, sc, '£', 760, 290, 56, 92), g = f.svg, n = ids.length;
+  function pts(arr) { return arr.map(function (v, i) { return f.x(i).toFixed(1) + ',' + f.y(v).toFixed(1); }); }
+  var floor = [f.x(n - 1).toFixed(1) + ',' + f.y(0), f.x(0).toFixed(1) + ',' + f.y(0)];
+  if (two) {
+    var pv = ms.map(function (x) { return x.perm; }), tv = ms.map(function (x) { return x.perm + x.hostel; });
+    g += '<path d="M' + pts(pv).concat(floor).join('L') + 'Z" fill="var(--c-perm)" fill-opacity=".88"/>';
+    g += '<path d="M' + pts(tv).concat(pts(pv).reverse()).join('L') + 'Z" fill="var(--c-hostel)" fill-opacity=".88"/>';
+    g += '<polyline points="' + pts(pv).join(' ') + '" fill="none" stroke="var(--surface)" stroke-width="2"/>';
+    var l = ms[n - 1], lx = f.x(n - 1) + 10;
+    g += '<text class="lbl" x="' + lx + '" y="' + (f.y(l.perm + l.hostel / 2) + 4) + '">Hostel ' + k0(l.hostel) + '</text>';
+    g += '<text class="lbl" x="' + lx + '" y="' + (f.y(l.perm / 2) + 4) + '">Perm. ' + k0(l.perm) + '</text>';
+  } else {
+    var c = dash.type === 'Hostel' ? 'var(--c-hostel)' : 'var(--c-perm)';
+    g += '<path d="M' + pts(vals).concat(floor).join('L') + 'Z" fill="' + c + '" fill-opacity=".2"/>';
+    g += '<polyline points="' + pts(vals).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="2"/>';
+    g += '<text class="lbl" x="' + (f.x(n - 1) + 10) + '" y="' + (f.y(vals[n - 1]) + 4) + '">' + k0(vals[n - 1]) + '</text>';
+  }
+  var ci = ids.indexOf(cur);
+  if (ci >= 0) g += '<circle class="pt" r="4.5" cx="' + f.x(ci) + '" cy="' + f.y(vals[ci]) + '"/>';
+  g += hover(f, ids, ms.map(function (x) {
+    return mlabel(x.id) + '\n' + m0(x.closing) + ' owed by ' + plural(x.nArr, 'tenant') + (two ? '\nHostel ' + m0(x.hostel) + '\nPermanent ' + m0(x.perm) : '');
+  }), true);
+  return svgWrap(f, g, 'Closing arrears by month');
+}
+
+function colChart(ids, vals, o) {
+  var sc = nice(Math.max.apply(null, vals.concat(o.ref || 0)) * (o.ref ? 1.04 : 1), Math.min.apply(null, vals.concat(0)));
+  var f = frame(ids, sc, o.unit, 560, 230, 46, 14), g = f.svg, ci = ids.indexOf(cur);
+  var w = Math.max(2, Math.min(26, f.bw - 4));
+  vals.forEach(function (v, i) { g += bar(f.x(i) - w / 2, w, f.y(0), f.y(v), o.color); });
+  if (o.ref != null) g += '<line x1="46" x2="' + (f.W - 14) + '" y1="' + f.y(o.ref) + '" y2="' + f.y(o.ref) + '" stroke="var(--ink-2)" stroke-dasharray="4 3"/><text x="50" y="' + (f.y(o.ref) - 5) + '">' + o.refLabel + '</text>';
+  [ci, ids.length - 1].forEach(function (i, k) { if (i < 0 || (k && i === ci)) return; g += '<text class="lbl" x="' + f.x(i) + '" y="' + (f.y(Math.max(vals[i], 0)) - 6) + '" text-anchor="middle">' + o.fmt(vals[i]) + '</text>'; });
+  g += hover(f, ids, o.tips);
+  return svgWrap(f, g, o.label || 'Chart by month');
+}
+
+function stackChart(ids, layers, tips) {
+  var tot = ids.map(function (_, i) { return sum(layers, function (l) { return l[2][i]; }); });
+  var sc = nice(Math.max.apply(null, tot)), f = frame(ids, sc, '', 560, 230, 46, 14), g = f.svg;
+  var w = Math.max(2, Math.min(26, f.bw - 4));
+  ids.forEach(function (_, i) {
+    var base = 0, top = -1;
+    layers.forEach(function (l, k) { if (l[2][i]) top = k; });
+    layers.forEach(function (l, k) {
+      var v = l[2][i]; if (!v) return;
+      var y0 = f.y(base) - (base ? 1 : 0), y1 = f.y(base + v) + (k === top ? 0 : 1);
+      g += k === top ? bar(f.x(i) - w / 2, w, y0, y1, l[1]) : '<rect x="' + (f.x(i) - w / 2) + '" y="' + y1 + '" width="' + w + '" height="' + Math.max(0, y0 - y1) + '" fill="' + l[1] + '"/>';
+      base += v;
+    });
+  });
+  var ci = ids.indexOf(cur);
+  if (ci >= 0) g += '<text class="lbl" x="' + f.x(ci) + '" y="' + (f.y(tot[ci]) - 6) + '" text-anchor="middle">' + tot[ci] + '</text>';
+  g += hover(f, ids, tips);
+  return svgWrap(f, g, 'Tenants in arrears by rating');
+}
+
+function divergeChart(ids, ms) {
+  var mu = Math.max.apply(null, ms.map(function (x) { return x.up; })), md = Math.max.apply(null, ms.map(function (x) { return x.down; }));
+  var sc = nice(mu, -md), f = frame(ids, sc, '#', 560, 230, 46, 14), g = f.svg;
+  var w = Math.max(2, Math.min(26, f.bw - 4));
+  ms.forEach(function (x, i) {
+    g += bar(f.x(i) - w / 2, w, f.y(0) - 1, f.y(x.up), 'var(--crit)');
+    g += bar(f.x(i) - w / 2, w, f.y(0) + 1, f.y(-x.down), 'var(--good)');
+  });
+  g += hover(f, ids, ms.map(function (x) { return mlabel(x.id) + '\nRising: ' + plural(x.up, 'tenant') + ' (+' + m0(x.upSum) + ')\nFalling: ' + plural(x.down, 'tenant') + ' (−' + m0(x.downSum) + ')'; }));
+  return svgWrap(f, g, 'Balances rising and falling by month');
+}
+
+// how arrears moved from the start of the range to the selected month
+function bridge(ids) {
+  var s = ids[0] < cur ? ids[0] : (prevOf(cur) || {}).id;
+  if (!s) return '<h3>What changed</h3><div class="sub">Load an earlier month to see how arrears moved.</div>';
+  var S = {}, E = {};
+  an(s).base.filter(inDash).forEach(function (t) { S[t.key] = Math.max(t.bal, 0); });
+  an(cur).base.filter(inDash).forEach(function (t) { E[t.key] = Math.max(t.bal, 0); });
+  var start = 0, end = 0, nw = 0, inc = 0, red = 0, clr = 0, left = 0, c = { nw: 0, inc: 0, red: 0, clr: 0, left: 0 };
+  Object.keys(S).forEach(function (k) { start += S[k]; if (!(k in E) && S[k] > 0.005) { left += S[k]; c.left++; } });
+  Object.keys(E).forEach(function (k) {
+    var a = S[k] || 0, b = E[k]; end += b;
+    if (a <= 0.005 && b > 0.005) { nw += b; c.nw++; }
+    else if (a > 0.005 && b <= 0.005) { clr += a; c.clr++; }
+    else if (b > a + 0.005) { inc += b - a; c.inc++; }
+    else if (b < a - 0.005) { red += a - b; c.red++; }
+  });
+  var steps = [['Owed at end of ' + months[s].short, start, 'total'], ['New to arrears', nw, '+', c.nw], ['Owing more', inc, '+', c.inc], ['Owing less', -red, '-', c.red],
+    ['Cleared their arrears', -clr, '-', c.clr], ['Left or moved out', -left, '-', c.left], ['Owed at end of ' + months[cur].short, end, 'total']];
+  var mx = 0, run = 0;
+  steps.forEach(function (st) { if (st[2] === 'total') run = st[1]; else run += st[1]; mx = Math.max(mx, run, st[2] === 'total' ? st[1] : 0); });
+  run = 0;
+  var rows = steps.map(function (st) {
+    var a, b, col;
+    if (st[2] === 'total') { a = 0; b = st[1]; run = st[1]; col = 'var(--series)'; }
+    else { a = run; run += st[1]; b = run; col = st[1] > 0 ? 'var(--crit)' : 'var(--good)'; }
+    var lo = Math.min(a, b) / mx * 100, wd = Math.abs(b - a) / mx * 100;
+    return '<div class="wf' + (st[2] === 'total' ? ' tot' : '') + '" data-tip="' + esc(st[0] + ': ' + (st[2] === 'total' ? m0(st[1]) : signed0(st[1]) + ', ' + plural(st[3], 'tenant'))) + '">' +
+      '<div class="lab">' + esc(st[0]) + (st[2] === 'total' ? '' : '<small>' + plural(st[3], 'tenant') + '</small>') + '</div>' +
+      '<div class="track"><div class="fill" style="left:' + lo.toFixed(2) + '%;width:' + Math.max(wd, 0.4).toFixed(2) + '%;background:' + col + '"></div></div>' +
+      '<div class="val">' + (st[2] === 'total' ? k0(st[1]) : (st[1] > 0 ? '+' : '−') + k0(Math.abs(st[1]))) + '</div></div>';
+  }).join('');
+  var d = end - start;
+  return '<h3>What changed</h3><div class="sub">Arrears ' + (d > 0 ? 'up ' : 'down ') + m0(Math.abs(d)) + ' from ' + esc(mlabel(s)) + ' to ' + esc(mlabel(cur)) + '</div>' + rows;
+}
+
+function heatmap(ids) {
+  var rows = {}, n = ids.length, ci = ids.indexOf(cur); if (ci < 0) ci = n - 1;
+  ids.forEach(function (id, i) {
+    an(id).base.forEach(function (t) {
+      if (dash.type && t.kind !== dash.type) return;
+      var r = rows[t.scheme] || (rows[t.scheme] = { name: t.scheme, kind: t.kind, v: ids.map(function () { return null; }), c: ids.map(function () { return 0; }) });
+      if (r.v[i] == null) r.v[i] = 0;
+      if (t.bal > 0.005) { r.v[i] += t.bal; r.c[i]++; }
+    });
+  });
+  var list = Object.keys(rows).map(function (k) { return rows[k]; }).sort(function (a, b) { return (b.v[ci] || 0) - (a.v[ci] || 0) || a.name.localeCompare(b.name); });
+  var mx = 0; list.forEach(function (r) { r.v.forEach(function (v) { if (v > mx) mx = v; }); });
+  var shown = dash.allSchemes ? list : list.slice(0, 15);
+  if (dash.scheme && shown.indexOf(rows[dash.scheme]) < 0 && rows[dash.scheme]) shown.push(rows[dash.scheme]);
+  function q(v) { return v == null ? 'qn' : v <= 0.005 ? 'q0' : 'q' + Math.min(7, Math.max(1, Math.ceil(Math.sqrt(v / mx) * 7))); }
+  var every = Math.max(1, Math.ceil(n / 12));
+  var h = '<h3>Arrears by scheme</h3><div class="sub">Closing arrears by scheme and month, darker = more owed. Click a scheme to filter the whole dashboard.</div>' +
+    '<div class="hm" style="grid-template-columns:minmax(120px,190px) repeat(' + n + ',minmax(0,1fr)) 78px">' +
+    '<span></span>' + ids.map(function (id, i) { return '<span class="hd">' + ((n - 1 - i) % every === 0 ? months[id].short : '') + '</span>'; }).join('') + '<span class="hd" style="text-align:right">' + months[ids[ci]].short + '</span>';
+  shown.forEach(function (r) {
+    h += '<button type="button" class="nm' + (r.name === dash.scheme ? ' on' : '') + '" data-scheme="' + esc(r.name) + '" title="' + esc(r.name + ' (' + r.kind + ')') + '">' + esc(r.name) + '</button>' +
+      r.v.map(function (v, i) { return '<i class="' + q(v) + (i === ci ? ' cur' : '') + '" data-month="' + ids[i] + '" data-tip="' + esc(r.name + ', ' + mlabel(ids[i]) + '\n' + (v == null ? 'No tenants in the file' : m0(v) + ' owed by ' + plural(r.c[i], 'tenant'))) + '"></i>'; }).join('') +
+      '<span class="vv">' + (r.v[ci] == null ? '–' : k0(r.v[ci])) + '</span>';
+  });
+  h += '</div><div class="hm-foot"><span class="note">Less</span>' + [1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i class="q' + k + '"></i>'; }).join('') + '<span class="note">More (up to ' + m0(mx) + ')</span><span class="spacer"></span>' +
+    (list.length > 15 ? '<button class="btn small" type="button" data-allschemes>' + (dash.allSchemes ? 'Show the top 15' : 'Show all ' + list.length + ' schemes') + '</button>' : '') + '</div>';
+  return h;
+}
+
+function tenantTables(ids) {
+  var s = ids[0] < cur ? ids[0] : (prevOf(cur) || {}).id, H = history(), all = monthIds(), ri = ids.slice(0, ids.indexOf(cur) + 1);
+  if (!ri.length) ri = ids;
+  var base = an(cur).base.filter(inDash);
+  var rows = base.map(function (t) {
+    var h = H[t.key], a = s && h.pts[s] ? Math.max(h.pts[s].bal, 0) : 0, streak = 0;
+    for (var i = all.indexOf(cur); i >= 0; i--) { var pt = h.pts[all[i]]; if (pt && pt.bal > 0.005) streak++; else break; }
+    return { t: t, d: Math.max(t.bal, 0) - a, streak: streak, sp: ri.map(function (id) { return h.pts[id] ? h.pts[id].bal : null; }) };
+  });
+  function table(title, sub, list, val) {
+    return '<div class="card s4"><h3>' + title + '</h3><div class="sub">' + sub + '</div><table class="t mini">' +
+      (list.length ? list.map(function (r) {
+        return '<tr data-tenant="' + esc(r.t.key) + '" title="Show ' + esc(r.t.name) + '\'s history"><td>' + esc(r.t.name) + '<small>' + esc(r.t.scheme) + '</small></td><td class="sp">' + spark(r.sp, 84, 26) + '</td><td class="n">' + val(r) + '<small>owes ' + m0(Math.max(r.t.bal, 0)) + '</small></td></tr>';
+      }).join('') : '<tr><td class="note">None</td></tr>') + '</table></div>';
+  }
+  var since = s ? 'since ' + esc(months[s].short) : '';
+  return table('Biggest increases', 'Arrears added ' + since, rows.filter(function (r) { return r.d > 0.005; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 8), function (r) { return '<span class="up">+' + m0(r.d) + '</span>'; }) +
+    table('Biggest reductions', 'Arrears paid down ' + since, rows.filter(function (r) { return r.d < -0.005; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 8), function (r) { return '<span class="down">−' + m0(-r.d) + '</span>'; }) +
+    table('In arrears longest', 'Months in a row owing, to ' + esc(months[cur].short), rows.filter(function (r) { return r.streak > 0; }).sort(function (a, b) { return b.streak - a.streak || b.t.bal - a.t.bal; }).slice(0, 8), function (r) { return plural(r.streak, 'month'); });
+}
+
+// ======================================================================
+// Tenant history panel
+// ======================================================================
+var drawerKey = null;
+function openTenant(key) {
+  var h = history()[key]; if (!h) return;
+  var ids = monthIds(), pts = ids.map(function (id) { return h.pts[id] || null; });
+  var ci = ids.indexOf(cur), ni = -1;
+  for (var i = ids.length - 1; i >= 0; i--) if (pts[i] && (ni < 0 || i <= ci)) { ni = i; if (i <= ci) break; }
+  var now = pts[ni], kind = schemeKind(now.scheme);
+  var present = pts.filter(Boolean), inArr = present.filter(function (t) { return t.bal > 0.005; }).length;
+  var bi = Math.max(0, ni - 12); while (bi < ni && !pts[bi]) bi++;
+  var win = pts.slice(Math.max(0, ni - 11), ni + 1).filter(Boolean), wc = sum(win, 'charges'), wp = sum(win, 'payments');
+  var lp = -1; for (var j = ni; j >= 0; j--) if (pts[j] && pts[j].payments > 0.005) { lp = j; break; }
+  var d12 = now.bal - pts[bi].bal;
+  var hd = '<div class="dr-head"><div><div class="kicker">Tenant history</div><h2>' + esc(h.name) + '</h2>' +
+    '<div class="note">' + esc(key) + ' · ' + esc(now.addr) + ' · ' + esc(now.scheme) + ' (' + kind + ')' + (now.status === 'FORMER' ? ' · <b>Former tenant</b>' : '') + '</div></div>' +
+    '<button class="btn" type="button" data-close aria-label="Close">Close</button></div>';
+  var st = '<div class="tiles dr-tiles">' +
+    tile('Balance, ' + esc(months[ids[ni]].short), now.bal > 0.005 ? m0(now.bal) : now.bal < -0.005 ? m0(-now.bal) + '<small> credit</small>' : '£0', now.bal > 0.005 ? ragChip(rag(now.bal)) : now.bal < -0.005 ? 'In credit' : 'Clear') +
+    tile('Change since ' + esc(months[ids[bi]].short), bi === ni ? '–' : '<span class="' + (d12 > 0.005 ? 'up' : d12 < -0.005 ? 'down' : '') + '">' + (Math.abs(d12) < 0.005 ? '£0' : signed0(d12)) + '</span>', bi === ni ? 'Only one month loaded' : (d12 > 0 ? 'Owes more' : d12 < 0 ? 'Owes less' : 'No change')) +
+    tile('Months in arrears', inArr + '<small> of ' + present.length + '</small>', 'In the months loaded') +
+    tile('Paid vs charged', wc ? (wp / wc * 100).toFixed(0) + '%' : '–', m0(wp) + ' of ' + m0(wc) + ', last ' + plural(win.length, 'month')) +
+    '</div>' +
+    '<p class="note">' + (lp < 0 ? 'No payment in the months loaded.' : 'Last payment in ' + esc(mlabel(ids[lp])) + ': ' + m2(pts[lp].payments) + (lp < ni ? ' (' + plural(ni - lp, 'month') + ' before ' + esc(months[ids[ni]].month) + ')' : '') + '.') + '</p>';
+  // balance chart
+  var bals = pts.map(function (t) { return t ? t.bal : null; }), okB = bals.filter(function (v) { return v != null; });
+  var top = Math.max.apply(null, okB.concat(0)), refs = [];
+  if (top >= settings.amber * 0.7) refs.push([settings.amber, 'Amber']);
+  if (top >= settings.red * 0.7) refs.push([settings.red, 'Red']);
+  var sc = nice(Math.max(top, refs.length ? refs[refs.length - 1][0] : 0), Math.min.apply(null, okB.concat(0)));
+  var f = frame(ids, sc, '£', 640, 230, 54, 16, true), g = f.svg;
+  refs.forEach(function (r) { g += '<line x1="54" x2="624" y1="' + f.y(r[0]) + '" y2="' + f.y(r[0]) + '" stroke="' + RAGC[r[1]] + '" stroke-dasharray="4 3"/><text x="622" y="' + (f.y(r[0]) - 4) + '" text-anchor="end">' + r[1] + ' ' + m0(r[0]) + '</text>'; });
+  g += '<path d="' + linePath(f, bals) + '" class="ln"/>';
+  bals.forEach(function (v, i) { if (v != null) g += '<circle class="pt" r="4" cx="' + f.x(i) + '" cy="' + f.y(v) + '"/>'; });
+  g += hover(f, ids, pts.map(function (t, i) { return mlabel(ids[i]) + '\n' + (t ? (t.bal > 0.005 ? 'Owes ' + m2(t.bal) : t.bal < -0.005 ? m2(-t.bal) + ' in credit' : 'Clear') + '\nCharged ' + m2(t.charges) + ' · Paid ' + m2(t.payments) : 'Not in this month\'s file'); }), true, 'data-m');
+  var balChart = svgWrap(f, g, 'Balance by month');
+  // charged and paid
+  var cv = pts.map(function (t) { return t ? t.charges : 0; }), pv = pts.map(function (t) { return t ? t.payments : 0; });
+  var sc2 = nice(Math.max.apply(null, cv.concat(pv))), f2 = frame(ids, sc2, '£', 640, 210, 54, 16, true), g2 = f2.svg;
+  var w = Math.max(1.5, Math.min(11, (f2.bw - 6) / 2));
+  ids.forEach(function (_, i) { g2 += bar(f2.x(i) - w - 1, w, f2.y(0), f2.y(cv[i]), 'var(--neutral)', 3) + bar(f2.x(i) + 1, w, f2.y(0), f2.y(pv[i]), 'var(--series)', 3); });
+  g2 += hover(f2, ids, pts.map(function (t, i) { return mlabel(ids[i]) + '\n' + (t ? 'Charged ' + m2(t.charges) + '\nPaid ' + m2(t.payments) + (Math.abs(t.adj) > 0.005 ? '\nAdjustments ' + m2(t.adj) : '') : 'Not in this month\'s file'); }), false, 'data-m');
+  var payChart = svgWrap(f2, g2, 'Rent charged and paid by month');
+  var tbl = '<table class="t"><tr><th>Month</th><th class="n">Brought forward</th><th class="n">Charged</th><th class="n">Paid</th><th class="n">Adjustments</th><th class="n">Balance</th></tr>' +
+    ids.map(function (id, i) { return [id, pts[i]]; }).filter(function (x) { return x[1]; }).reverse().map(function (x) {
+      var t = x[1];
+      return '<tr' + (x[0] === cur ? ' class="curm"' : '') + '><td>' + esc(mlabel(x[0])) + (t.status === 'FORMER' ? '<small>Former tenant</small>' : '') + '</td><td class="n">' + m2(t.bf) + '</td><td class="n">' + m2(t.charges) + '</td><td class="n">' + m2(t.payments) + '</td><td class="n">' + (Math.abs(t.adj) > 0.005 ? m2(t.adj) : '–') + '</td><td class="n"><b>' + m2(t.bal) + '</b></td></tr>';
+    }).join('') + '</table>';
+  $('drawer').innerHTML = hd + '<div class="dr-body">' + st +
+    '<div class="dr-card"><h3>Balance each month</h3><div class="sub">Above £0 = owed, below = in credit</div>' + balChart + '</div>' +
+    '<div class="dr-card"><h3>Rent charged and paid</h3>' + legend([['Charged', 'var(--neutral)'], ['Paid', 'var(--series)']]) + payChart + '</div>' +
+    '<div class="dr-card"><h3>Month by month</h3>' + tbl + '</div>' +
+    '<div class="dr-foot">' + (now.bal > 0.005 && now.status !== 'FORMER' ? '<button class="btn primary" type="button" data-copyone="' + esc(key) + '">Copy for Letter Writer</button>' : '') +
+    '<span class="note">Balances are from Pyramid at each month end, so payments made since may not show yet.</span></div></div>';
+  drawerKey = key;
+  document.body.classList.add('drawer-on');
+  $('drawer').scrollTop = 0; $('drawer').focus();
+}
+function closeTenant() { document.body.classList.remove('drawer-on'); drawerKey = null; }
+
+// ======================================================================
+// Tenants
+// ======================================================================
+var COLS = [
+  ['sel', ''], ['name', 'Tenant'], ['scheme', 'Scheme'], ['kind', 'Type'], ['bf', 'Brought forward', 1], ['charges', 'Charged', 1],
+  ['payments', 'Paid', 1], ['bal', 'Balance', 1], ['trend', 'Last 12 months'], ['change', 'Change', 1], ['rag', 'Rating'], ['mv', 'Movement']
+];
+function filtered() {
+  var q = $('tq').value.trim().toLowerCase(), ty = $('fType').value, r = $('fRag').value, mv = $('fMove').value, sc = $('fScheme').value, np = $('fNoPay').checked;
+  var list = A.base.filter(function (t) {
+    if (q && (t.name + ' ' + t.key + ' ' + t.addr + ' ' + t.scheme).toLowerCase().indexOf(q) < 0) return false;
+    if (ty && t.kind !== ty) return false;
+    if (r === 'arrears' && !(t.bal > 0.005)) return false;
+    if (r === 'credit' && !(t.bal < -0.005)) return false;
+    if (r === 'watch' && !(t.bal >= settings.watch)) return false;
+    if (/^(Red|Amber|Green)$/.test(r) && t.rag !== r) return false;
+    if (mv === 'new' ? !t.isNew : mv && t.mv !== mv) return false;
+    if (sc && t.scheme !== sc) return false;
+    if (np && !(t.payments <= 0.005 && t.bal > 0.005)) return false;
+    return true;
+  });
+  var k = sort.k, d = sort.dir;
+  list.sort(function (a, b) { var x = a[k], y = b[k]; if (typeof x === 'string') return d * x.localeCompare(y); return d * (x - y); });
+  return list;
+}
+function renderTenants() {
+  var list = filtered(), allOn = list.length && list.every(function (t) { return sel[t.key]; });
+  var ids = monthIds(), last12 = ids.slice(Math.max(0, ids.indexOf(cur) - 11), ids.indexOf(cur) + 1), H = history();
+  var h = '<tr>' + COLS.map(function (c) {
+    if (c[0] === 'sel') return '<th class="nosort"><input type="checkbox" id="selAll" aria-label="Tick all shown"' + (allOn ? ' checked' : '') + '></th>';
+    if (c[0] === 'trend') return '<th class="nosort">' + (last12.length > 1 ? c[1] : '') + '</th>';
+    return '<th data-sort="' + c[0] + '"' + (c[2] ? ' class="n"' : '') + '>' + c[1] + (sort.k === c[0] ? ' <span class="ar">' + (sort.dir > 0 ? '▲' : '▼') + '</span>' : '') + '</th>';
+  }).join('') + '</tr>';
+  h += list.map(function (t) {
+    var hp = H[t.key] ? H[t.key].pts : {};
+    return '<tr data-tenant="' + esc(t.key) + '"><td><input type="checkbox" data-key="' + esc(t.key) + '"' + (sel[t.key] ? ' checked' : '') + ' aria-label="Tick ' + esc(t.name) + '"></td>' +
+      '<td>' + esc(t.name) + '<small>' + esc(t.key) + ' · ' + esc(t.addr) + '</small></td><td>' + esc(t.scheme) + '</td><td>' + t.kind + '</td>' +
+      '<td class="n">' + m2(t.bf) + '</td><td class="n">' + m2(t.charges) + '</td><td class="n">' + m2(t.payments) + '</td><td class="n"><b>' + m2(t.bal) + '</b></td>' +
+      '<td class="sp">' + (last12.length > 1 ? spark(last12.map(function (id) { return hp[id] ? hp[id].bal : null; }), 84, 24) : '') + '</td>' +
+      '<td class="n ' + (t.change > 0.005 ? 'up' : t.change < -0.005 ? 'down' : '') + '">' + (Math.abs(t.change) < 0.005 ? '–' : (t.change > 0 ? '+' : '') + m2(t.change)) + '</td>' +
+      '<td>' + (t.rag ? ragChip(t.rag) : t.bal < -0.005 ? '<span class="rag">In credit</span>' : '') + '</td>' +
+      '<td><span class="mv">' + MV[t.mv].label + (t.isNew ? ' · new' : '') + '</span></td></tr>';
+  }).join('');
+  if (!list.length) h += '<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:30px">No tenants match these filters.</td></tr>';
+  $('tt').innerHTML = h;
+  var nSel = Object.keys(sel).filter(function (k) { return sel[k]; }).length;
+  var shownArr = list.filter(function (t) { return t.bal > 0.005; });
+  $('tcount').textContent = plural(list.length, 'tenant') + ' shown, ' + m0(sum(shownArr, 'bal')) + ' arrears' + (nSel ? ' · ' + nSel + ' ticked' : '');
+  $('copyLW').textContent = nSel ? 'Copy ' + nSel + ' for Letter Writer' : 'Copy shown for Letter Writer';
+}
+function chosen() {
+  var ticked = A.base.filter(function (t) { return sel[t.key]; });
+  return ticked.length ? ticked.sort(function (a, b) { return b.bal - a.bal; }) : filtered();
+}
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 5000); }
+function copyText(text, done) {
+  function fallback() { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Could not copy. Try Export to Excel instead.'); } ta.remove(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
+
+// ======================================================================
+// Loading files
+// ======================================================================
+// Files in a folder that are never Period Movement reports, or are partial or hand-edited copies
+var SKIP_NAME = /day ?books?|rent control|rent register|do not use|edited|arr(ears)? only/i;
+function loadFiles(files) {
+  readEntries(Array.prototype.slice.call(files || []).map(function (f) { return { file: f, path: f.webkitRelativePath || '' }; }));
+}
+function readText(f) {
+  return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result)); }; r.onerror = rej; r.readAsText(f); });
+}
+function readEntries(entries) {
+  var folder = entries.some(function (e) { return /[\\\/]/.test(e.path); });
+  var list = entries.filter(function (e) { return /\.csv$/i.test(e.file.name) && !(folder && SKIP_NAME.test(e.file.name)); });
+  if (!list.length) { $('err').textContent = folder ? 'No Period Movement CSV files were found in that folder.' : 'Please choose a .csv file saved from Pyramid.'; if (folder) toast($('err').textContent); return; }
+  if (folder) toast('Reading ' + plural(list.length, 'file') + '…');
+  Promise.all(list.map(function (e) {
+    return readText(e.file).then(function (t) { return { name: e.file.name, path: e.path || e.file.name, text: t }; }, function () { return { name: e.file.name, path: e.path, text: null }; });
+  })).then(function (docs) { ingest(docs, folder); });
+}
+function ingest(docs, folder) {
+  var errs = [], added = [], skipped = 0;
+  docs.forEach(function (d) {
+    if (d.text == null) { errs.push('Could not read ' + d.name + '.'); return; }
+    try {
+      var M = parseReport(d.text, d.name, d.path);
+      if (newer(M, months[M.id])) months[M.id] = M;
+      if (added.indexOf(M.id) < 0) added.push(M.id);
+    } catch (e) { if (folder) skipped++; else errs.push(e.message); }
+  });
+  finishLoad(added, errs, folder ? { files: docs.length, skipped: skipped } : null);
+}
+// two files for the same month: prefer one with schemes and statuses over the plain export, then the
+// later run (postings can change between runs), then the one with more tenants (former tenants too)
+function newer(M, old) {
+  if (!old) return true;
+  if (!!M.plain !== !!old.plain) return !M.plain;
+  var a = M.runDate ? M.runDate.getTime() : 0, b = old.runDate ? old.runDate.getTime() : 0;
+  if (M.plain && M.rows.length !== old.rows.length) return M.rows.length > old.rows.length;
+  if (a !== b) return a > b;
+  return M.rows.length >= old.rows.length;
+}
+function finishLoad(added, errs, folder) {
+  if (!monthIds().length) { $('err').textContent = errs.join(' ') || 'No Period Movement reports were found.'; if (folder) toast($('err').textContent); return; }
+  $('err').textContent = '';
+  var ids = monthIds(), first = !document.body.classList.contains('loaded');
+  resolvePlain();
+  if (!cur || added.length) cur = added.length ? added.sort().slice(-1)[0] : ids[ids.length - 1];
+  if (folder || !dash.from || ids.indexOf(dash.from) < 0) dash.from = ids[0];
+  dash.to = ids[ids.length - 1];
+  if (folder) cur = dash.to;
+  document.body.classList.add('loaded');
+  if (first || folder) setView(ids.length >= 3 ? 'dash' : 'report');
+  refresh();
+  if (errs.length) toast(errs.join(' '));
+  else if (folder) toast('Loaded ' + plural(ids.length, 'month') + ', ' + mlabel(ids[0]) + ' to ' + mlabel(ids[ids.length - 1]) + ', from ' + plural(folder.files, 'file') + (folder.skipped ? ' (' + folder.skipped + ' were not Period Movement reports)' : '') + '.');
+  else if (added.length > 1) toast('Loaded ' + added.length + ' months.');
+}
+function refresh() {
+  var ids = monthIds();
+  AN = {}; TH = null;
+  $('monthSel').innerHTML = ids.slice().reverse().map(function (id) { return '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + months[id].month + ' ' + months[id].year + '</option>'; }).join('');
+  A = an(cur);
+  var sc = $('fScheme').value;
+  $('fScheme').innerHTML = '<option value="">All schemes</option>' + A.sites.map(function (s) { return s.name; }).sort().map(function (s) { return '<option' + (s === sc ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
+  document.title = 'RentPulse · ' + months[cur].month + ' ' + months[cur].year;
+  renderDash(); renderReport(); renderTenants();
+  if (drawerKey) openTenant(drawerKey);
+}
+function setMonth(id) { if (!months[id] || id === cur) return; cur = id; sel = {}; refresh(); }
+function setView(v) {
+  view = v;
+  document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.view === v); });
+  ['dash', 'report', 'tenants'].forEach(function (k) { $('view-' + k).classList.toggle('on', k === v); });
+}
+
+// Opening a whole folder. Edge can remember the folder (not its contents) so next time it is one click.
+function idb(val) {
+  return new Promise(function (res, rej) {
+    var r = indexedDB.open('rentpulse', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('h'); };
+    r.onerror = function () { rej(r.error); };
+    r.onsuccess = function () {
+      var st = r.result.transaction('h', val ? 'readwrite' : 'readonly').objectStore('h');
+      var q = val ? st.put(val, 'folder') : st.get('folder');
+      q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); };
+    };
+  });
+}
+async function walk(dir, path, out) {
+  for await (var entry of dir.values()) {
+    if (entry.kind === 'directory') await walk(entry, path + entry.name + '/', out);
+    else if (/\.csv$/i.test(entry.name) && !SKIP_NAME.test(entry.name)) out.push({ file: await entry.getFile(), path: path + entry.name });
+  }
+  return out;
+}
+function loadHandle(h) {
+  toast('Reading the ' + h.name + ' folder…');
+  return walk(h, h.name + '/', []).then(readEntries, function () { toast('Could not read that folder.'); });
+}
+function openFolder() {
+  if (!window.showDirectoryPicker) { $('dir').click(); return; }
+  window.showDirectoryPicker({ id: 'rentpulse', mode: 'read' }).then(function (h) {
+    idb(h).then(showAgain, function () {});
+    return loadHandle(h);
+  }, function (e) { if (!e || e.name !== 'AbortError') $('dir').click(); });
+}
+function openAgain() {
+  idb().then(function (h) {
+    if (!h) return openFolder();
+    return h.requestPermission({ mode: 'read' }).then(function (p) { if (p === 'granted') return loadHandle(h); openFolder(); });
+  }).catch(openFolder);
+}
+function showAgain() {
+  if (!window.showDirectoryPicker || !window.indexedDB) return;
+  idb().then(function (h) { if (!h) return; $('againBtn').hidden = false; $('againBtn').textContent = 'Load again from "' + h.name + '"'; }, function () {});
+}
+// a folder dropped on the page
+function dropEntries(dt) {
+  var roots = Array.prototype.slice.call(dt.items || []).map(function (it) { return it.webkitGetAsEntry && it.webkitGetAsEntry(); }).filter(Boolean);
+  if (!roots.some(function (r) { return r.isDirectory; })) return null;
+  var out = [];
+  function visit(en, path) {
+    if (en.isFile) return new Promise(function (res) { en.file(function (f) { out.push({ file: f, path: path + f.name }); res(); }, function () { res(); }); });
+    return new Promise(function (res) {
+      var rd = en.createReader(), kids = [];
+      (function more() { rd.readEntries(function (b) { if (b.length) { kids = kids.concat(b); more(); } else Promise.all(kids.map(function (k) { return visit(k, path + en.name + '/'); })).then(res); }, function () { res(); }); })();
+    });
+  }
+  return Promise.all(roots.map(function (r) { return visit(r, ''); })).then(function () { return out; });
+}
+
+// ======================================================================
+// Settings dialog
+// ======================================================================
+function openSettings() {
+  $('sRed').value = settings.red; $('sAmber').value = settings.amber; $('sWatch').value = settings.watch;
+  var names = {};
+  monthIds().forEach(function (id) { months[id].current.forEach(function (t) { names[t.scheme] = (names[t.scheme] || 0) + 1; }); });
+  var cm = {}; months[cur].current.forEach(function (t) { cm[t.scheme] = (cm[t.scheme] || 0) + 1; });
+  $('sSchemes').innerHTML = '<tr><th>Scheme</th><th class="n">Tenants</th><th>Count it as</th></tr>' + Object.keys(names).sort().map(function (s) {
+    var k = schemeKind(s);
+    return '<tr><td>' + esc(s) + '</td><td class="n">' + (cm[s] || 0) + '</td><td><select data-scheme="' + esc(s) + '">' + ['Permanent', 'Hostel', 'Out'].map(function (o) { return '<option value="' + o + '"' + (o === k ? ' selected' : '') + '>' + (o === 'Out' ? 'Leave out' : o) + '</option>'; }).join('') + '</select></td></tr>';
+  }).join('');
+  $('settings').showModal();
+}
+$('sSave').onclick = function () {
+  settings.red = +$('sRed').value || DEFAULTS.red; settings.amber = +$('sAmber').value || DEFAULTS.amber; settings.watch = +$('sWatch').value || DEFAULTS.watch;
+  document.querySelectorAll('#sSchemes select').forEach(function (s) {
+    var n = s.dataset.scheme, def = DEFAULT_EXCLUDE.test(n) ? 'Out' : DEFAULT_HOSTEL.test(n) ? 'Hostel' : 'Permanent';
+    if (s.value === def) delete settings.schemes[n]; else settings.schemes[n] = s.value;
+  });
+  store('rp-settings', JSON.stringify(settings));
+  $('settings').close(); refresh();
+};
+$('sReset').onclick = function () { settings = JSON.parse(JSON.stringify(DEFAULTS)); store('rp-settings', JSON.stringify(settings)); $('settings').close(); refresh(); };
+
+// ======================================================================
+// Wiring
+// ======================================================================
+$('chooseBtn').onclick = $('addBtn').onclick = function () { $('file').click(); };
+$('file').onchange = function () { loadFiles(this.files); this.value = ''; };
+['dragenter', 'dragover'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.add('over'); }); });
+['dragleave', 'drop'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); if (ev === 'drop' || e.target === document.documentElement) $('drop').classList.remove('over'); }); });
+document.addEventListener('drop', function (e) {
+  if (!e.dataTransfer) return;
+  var dir = dropEntries(e.dataTransfer);
+  if (dir) dir.then(readEntries); else if (e.dataTransfer.files.length) loadFiles(e.dataTransfer.files);
+});
+$('folderBtn').onclick = $('folderBtn2').onclick = openFolder;
+$('againBtn').onclick = openAgain;
+$('dir').onchange = function () { loadFiles(this.files); this.value = ''; };
+showAgain();
+$('monthSel').onchange = function () { setMonth(this.value); };
+document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { setView(b.dataset.view); window.scrollTo(0, 0); }; });
+
+// dashboard slicers and cross-filtering
+$('view-dash').addEventListener('change', function (e) {
+  var d = e.target.dataset.d; if (!d) return;
+  dash[d] = e.target.value;
+  if (dash.from > dash.to) { if (d === 'from') dash.to = dash.from; else dash.from = dash.to; }
+  renderDash();
+});
+$('view-dash').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var ids = monthIds();
+  if (b.dataset.range != null) { var n = +b.dataset.range; dash.to = ids[ids.length - 1]; dash.from = n ? ids[Math.max(0, ids.length - n)] : ids[0]; if (cur < dash.from) setMonth(dash.to); }
+  else if (b.dataset.dtype != null) { dash.type = b.dataset.dtype; if (dash.scheme && !an(cur).base.some(function (t) { return t.scheme === dash.scheme && (!dash.type || t.kind === dash.type); })) dash.scheme = ''; }
+  else if (b.dataset.scheme != null) dash.scheme = dash.scheme === b.dataset.scheme ? '' : b.dataset.scheme;
+  else if (b.hasAttribute('data-allschemes')) dash.allSchemes = !dash.allSchemes;
+  else if (b.hasAttribute('data-dreset')) { dash.type = ''; dash.scheme = ''; dash.from = ids[0]; dash.to = ids[ids.length - 1]; }
+  else return;
+  renderDash();
+});
+// click a tenant anywhere to see their history; click a month on a chart to report on it
+document.addEventListener('click', function (e) {
+  if (e.target.closest('input, select, label')) return;
+  if (e.target.closest('[data-close]') || e.target.id === 'drawerBg') { closeTenant(); return; }
+  var c1 = e.target.closest('[data-copyone]');
+  if (c1) {
+    var t = history()[c1.dataset.copyone], p = t && (t.pts[cur] || t.pts[monthIds().filter(function (id) { return t.pts[id]; }).pop()]);
+    if (p) copyText('Name\tTenant ref\tBalance\n' + p.name + '\t' + p.key + '\t' + p.bal.toFixed(2), function () { toast('Copied ' + p.name + '. In the Letter Writer, pick an arrears letter, click Several and paste.'); });
+    return;
+  }
+  var tn = e.target.closest('[data-tenant]'); if (tn) { openTenant(tn.dataset.tenant); return; }
+  var mo = e.target.closest('[data-month]'); if (mo) setMonth(mo.dataset.month);
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawerKey) closeTenant(); });
+['tq', 'fType', 'fRag', 'fMove', 'fScheme', 'fNoPay'].forEach(function (id) { $(id).addEventListener(id === 'tq' ? 'input' : 'change', renderTenants); });
+$('tt').addEventListener('click', function (e) {
+  var th = e.target.closest('th[data-sort]');
+  if (th) { var k = th.dataset.sort; sort = { k: k, dir: sort.k === k ? -sort.dir : (COLS.filter(function (c) { return c[0] === k; })[0][2] ? -1 : 1) }; renderTenants(); return; }
+  if (e.target.id === 'selAll') { var on = e.target.checked; filtered().forEach(function (t) { sel[t.key] = on; }); renderTenants(); return; }
+  if (e.target.dataset && e.target.dataset.key) { sel[e.target.dataset.key] = e.target.checked; renderTenants(); }
+});
+$('copyLW').onclick = function () {
+  var list = chosen().filter(function (t) { return t.bal > 0.005; });
+  if (!list.length) { toast('No tenants in arrears to copy. Tick some tenants or change the filters.'); return; }
+  var text = 'Name\tTenant ref\tBalance\n' + list.map(function (t) { return t.name + '\t' + t.key + '\t' + t.bal.toFixed(2); }).join('\n');
+  copyText(text, function () { toast('Copied ' + plural(list.length, 'tenant') + '. In the Letter Writer, pick an arrears letter, click Several and paste into the box.'); });
+};
+$('exportBtn').onclick = function () {
+  var list = chosen();
+  function q(s) { s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  var rows = [['Tenant key', 'Name', 'Address', 'Scheme', 'Type', 'Brought forward', 'Charged', 'Paid', 'Adjustments', 'Balance', 'Change', 'Rating', 'Movement', 'New to arrears']];
+  list.forEach(function (t) { rows.push([t.key, t.name, t.addr, t.scheme, t.kind, t.bf.toFixed(2), t.charges.toFixed(2), t.payments.toFixed(2), t.adj.toFixed(2), t.bal.toFixed(2), t.change.toFixed(2), t.rag || (t.bal < 0 ? 'In credit' : ''), MV[t.mv].label, t.isNew ? 'Yes' : '']); });
+  var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n')], { type: 'text/csv' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Arrears ' + months[cur].month + ' ' + months[cur].year + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Saved ' + plural(list.length, 'tenant') + ' to ' + a.download + ' in your Downloads folder.');
+};
+$('setBtn').onclick = openSettings;
+$('helpBtn').onclick = function () { $('help').showModal(); };
+$('printBtn').onclick = function () { window.print(); };
+
+// tooltips
+var tip = $('tip');
+document.addEventListener('mousemove', function (e) {
+  var el = e.target.closest && e.target.closest('[data-tip]');
+  if (!el) { tip.style.display = 'none'; return; }
+  tip.textContent = el.getAttribute('data-tip'); tip.style.display = 'block';
+  var x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16;
+  if (y + tip.offsetHeight > innerHeight - 8) y = e.clientY - tip.offsetHeight - 10;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+
+// theme
+var root = document.documentElement, tb = $('themeBtn');
+function applyTheme(t) { if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); tb.textContent = t === 'dark' ? 'Dark' : t === 'light' ? 'Light' : 'Auto'; }
+applyTheme(store('rp-theme') || null);
+tb.onclick = function () { var c = root.getAttribute('data-theme'); var nx = !c ? 'light' : c === 'light' ? 'dark' : null; applyTheme(nx); store('rp-theme', nx || ''); };
+
+// for testing in a headless browser
+window.__rpLoadText = function (text, name) { ingest([{ name: name, path: name, text: text }], false); };
+window.__rpLoadDocs = function (docs) { ingest(docs, true); };
+window.__rpDebug = function () { return { months: months, metrics: metrics, an: an, history: history, openTenant: openTenant, setMonth: setMonth, dash: dash, renderDash: renderDash }; };
+})();
+</script>
+</body>
+</html>
